@@ -64,6 +64,8 @@ function attachRecorder(client: Recordable, service: string, port: number, regio
       const started = performance.now();
       try {
         const result = await next(args);
+        // getSignedUrl runs the command only to sign it: nothing is sent, so nothing is recorded.
+        if ((result.output as { presigned?: unknown })?.presigned) return result;
         const metadata = (result.output as { $metadata?: { httpStatusCode?: number; requestId?: string } })
           ?.$metadata;
         recordCall({

@@ -165,7 +165,40 @@ export interface Snippets {
   python: string;
 }
 
+/** The call log's name for a presigned GetObject URL, which is signed locally and never sent. */
+export const PRESIGN_OPERATION = "PresignGetObject";
+
+function presignSnippets(input: Record<string, unknown>): Snippets {
+  const bucket = String(input.Bucket);
+  const key = String(input.Key);
+  const expires = Number(input.ExpiresIn);
+  const version = input.VersionId ? String(input.VersionId) : undefined;
+  return {
+    // The CLI's `s3 presign` has no version option.
+    cli: `aws s3 presign ${shellQuote(`s3://${bucket}/${key}`)} --expires-in ${expires}`,
+    javascript: [
+      `import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";`,
+      `import { getSignedUrl } from "@aws-sdk/s3-request-presigner";`,
+      ``,
+      `const client = new S3Client({});`,
+      `const command = new GetObjectCommand(${JSON.stringify({ Bucket: bucket, Key: key, ...(version ? { VersionId: version } : {}) }, null, 2)});`,
+      `const url = await getSignedUrl(client, command, { expiresIn: ${expires} });`,
+    ].join("\n"),
+    python: [
+      `import boto3`,
+      ``,
+      `client = boto3.client("s3")`,
+      `url = client.generate_presigned_url(`,
+      `    "get_object",`,
+      `    Params=${JSON.stringify({ Bucket: bucket, Key: key, ...(version ? { VersionId: version } : {}) })},`,
+      `    ExpiresIn=${expires},`,
+      `)`,
+    ].join("\n"),
+  };
+}
+
 export function snippetsFor(service: string, operation: string, input: Record<string, unknown>): Snippets {
+  if (service === "s3" && operation === PRESIGN_OPERATION) return presignSnippets(input);
   return {
     cli: cliCommand(service, operation, input),
     javascript: jsSnippet(service, operation, input),

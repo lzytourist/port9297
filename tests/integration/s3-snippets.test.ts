@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { instanceDir } from "@/server/emulator/config";
 import { startEmulator, stopEmulator } from "@/server/emulator/manager";
 import { clearCalls, listCalls } from "@/server/recorder/recorder";
+import { BLOCK_ALL, DEFAULT_ENCRYPTION } from "@/lib/s3";
 import * as s3 from "@/server/services/s3";
 
 // Runs the S3 service against a real emulator, then replays the recorded CLI commands with
@@ -46,12 +47,20 @@ describe("S3 service and CLI snippets", () => {
     const t = { port, region: "us-east-1" };
     clearCalls(port);
 
-    await s3.createBucket(t, "snippet-src");
+    await s3.createBucket(t, {
+      name: "snippet-src",
+      ownership: "BucketOwnerEnforced",
+      publicAccess: BLOCK_ALL,
+      versioning: false,
+      tags: [],
+      encryption: DEFAULT_ENCRYPTION,
+      objectLock: false,
+    });
     await s3.putObject(t, "snippet-src", "my docs/hello world.txt", new TextEncoder().encode("hi"), "text/plain");
     await s3.createFolder(t, "snippet-src", "", "photos");
     const root = await s3.listObjects(t, "snippet-src", "");
     expect(root.folders.sort()).toEqual(["my docs/", "photos/"]);
-    const head = await s3.headObject(t, "snippet-src", "my docs/hello world.txt");
+    const head = await s3.getObjectDetails(t, "snippet-src", "my docs/hello world.txt");
     expect(head).toMatchObject({ size: 2, contentType: "text/plain" });
     await s3.getObject(t, "snippet-src", "my docs/hello world.txt");
     const deleted = await s3.deleteObjects(t, "snippet-src", [], ["my docs/"]);

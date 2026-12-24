@@ -29,7 +29,7 @@ interface NavItem {
 
 /** The services menu, grouped the way the console groups them. */
 const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
-  { text: "Storage", items: [{ text: "S3", href: "/s3" }] },
+  { text: "Storage", items: [{ text: "S3 general purpose buckets", href: "/s3" }] },
   { text: "Compute", items: [{ text: "Lambda", href: "/lambda" }] },
   { text: "Database", items: [{ text: "DynamoDB", href: "/dynamodb" }] },
   {
