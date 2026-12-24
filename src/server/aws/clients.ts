@@ -9,6 +9,7 @@ import { STSClient } from "@aws-sdk/client-sts";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { endpointFor } from "@/server/emulator/config";
 import { readInstanceFiles, type InstanceFiles } from "@/server/emulator/files";
+import { recordCall } from "@/server/recorder/recorder";
 
 /** Settings every SDK client shares for one emulator instance. */
 interface BaseConfig {
@@ -34,6 +35,77 @@ const factories = {
 };
 
 export type ServiceId = keyof typeof factories;
+
+/** The service name used in the call log and code snippets. */
+const recordedServiceName: Record<ServiceId, string> = {
+  sts: "sts",
+  s3: "s3",
+  lambda: "lambda",
+  dynamodb: "dynamodb",
+  dynamodbDocument: "dynamodb",
+  iam: "iam",
+  logs: "logs",
+};
+
+interface Recordable {
+  middlewareStack: {
+    add: (
+      middleware: (
+        next: (args: { input: unknown }) => Promise<{ output: unknown }>,
+        context: { commandName?: string },
+      ) => (args: { input: unknown }) => Promise<{ output: unknown }>,
+      options: { step: "build"; name: string; override: boolean },
+    ) => void;
+  };
+}
+
+/**
+ * Records every call this client makes for the API call log. Runs in the build step, after
+ * lib-dynamodb has converted plain values into DynamoDB attribute values.
+ */
+function attachRecorder(client: Recordable, service: string, port: number, region: string) {
+  client.middlewareStack.add(
+    (next, context) => async (args) => {
+      const operation = (context.commandName ?? "Unknown").replace(/Command$/, "");
+      const started = performance.now();
+      try {
+        const result = await next(args);
+        const metadata = (result.output as { $metadata?: { httpStatusCode?: number; requestId?: string } })
+          ?.$metadata;
+        recordCall({
+          port,
+          region,
+          service,
+          operation,
+          input: args.input,
+          output: result.output,
+          ok: true,
+          httpStatus: metadata?.httpStatusCode,
+          requestId: metadata?.requestId,
+          durationMs: Math.round(performance.now() - started),
+        });
+        return result;
+      } catch (error) {
+        const e = error as { name?: string; message?: string; $metadata?: { httpStatusCode?: number; requestId?: string } };
+        recordCall({
+          port,
+          region,
+          service,
+          operation,
+          input: args.input,
+          ok: false,
+          httpStatus: e.$metadata?.httpStatusCode,
+          requestId: e.$metadata?.requestId,
+          errorCode: e.name,
+          errorMessage: e.message,
+          durationMs: Math.round(performance.now() - started),
+        });
+        throw error;
+      }
+    },
+    { step: "build", name: "cloudlabRecorder", override: true },
+  );
+}
 type ClientFor<S extends ServiceId> = ReturnType<(typeof factories)[S]>;
 
 interface Connection {
@@ -43,8 +115,9 @@ interface Connection {
   clients: Map<string, unknown>;
 }
 
-const connections = ((globalThis as { __cloudlabConnections?: Map<number, Connection> })
-  .__cloudlabConnections ??= new Map<number, Connection>());
+// Module-level on purpose (not globalThis): after a hot reload, clients are rebuilt with
+// the current recorder code. Rebuilding is cheap.
+const connections = new Map<number, Connection>();
 
 export class NoEmulatorError extends Error {}
 
@@ -86,6 +159,7 @@ export async function getClient<S extends ServiceId>(
       // A local emulator either answers or doesn't; retries only slow the UI down.
       maxAttempts: 1,
     }) as ClientFor<S>;
+    attachRecorder(client as unknown as Recordable, recordedServiceName[service], port, region);
     connection.clients.set(key, client);
   }
   return client;

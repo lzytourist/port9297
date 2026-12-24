@@ -1,10 +1,13 @@
 import "server-only";
 import { NoEmulatorError } from "@/server/aws/clients";
 import { parsePort } from "@/server/emulator/config";
+import { withCallScope } from "@/server/recorder/recorder";
 
 export const PORT_HEADER = "x-emulator-port";
 export const REGION_HEADER = "x-emulator-region";
 export const DEFAULT_REGION = "us-east-1";
+/** Response header listing the ids of the SDK calls a console request made. */
+export const CALLS_HEADER = "x-cloudlab-calls";
 
 /** The JSON shape every API error uses. */
 export interface ApiError {
@@ -86,15 +89,24 @@ export function targetOf(request: Request): { port: number; region: string } {
 
 type Handler<C> = (request: Request, context: C) => Promise<Response>;
 
-/** Wraps a route handler: same-origin check on every method, and uniform error responses. */
+/**
+ * Wraps a route handler: same-origin check on every method, uniform error responses,
+ * and a header naming the SDK calls made, so the UI can show their CLI/SDK code.
+ */
 export function route<C>(handler: Handler<C>): Handler<C> {
   return async (request, context) => {
-    try {
-      assertSameOrigin(request);
-      return await handler(request, context);
-    } catch (error) {
-      return toErrorResponse(error);
-    }
+    const { result, callIds } = await withCallScope(async () => {
+      try {
+        assertSameOrigin(request);
+        return await handler(request, context);
+      } catch (error) {
+        return toErrorResponse(error);
+      }
+    });
+    if (callIds.length === 0) return result;
+    const response = new Response(result.body, result);
+    response.headers.set(CALLS_HEADER, callIds.join(","));
+    return response;
   };
 }
 

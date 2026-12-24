@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
-import useSWR, { type SWRConfiguration } from "swr";
+import useSWR, { mutate as mutateCache, type SWRConfiguration } from "swr";
 import { api, setApiTarget } from "@/lib/api";
 import { DEFAULT_REGION, REGIONS } from "@/lib/regions";
 
@@ -110,4 +110,12 @@ export function useApi<T>(path: string | null, config?: SWRConfiguration<T>) {
     ([p]: [string]) => api<T>(p),
     config,
   );
+}
+
+/**
+ * Marks cached API data as stale after a change made elsewhere (for example after
+ * creating a bucket on another page), so lists refetch instead of showing old data.
+ */
+export function invalidate(pathPrefix: string): Promise<unknown> {
+  return mutateCache((key) => Array.isArray(key) && typeof key[0] === "string" && key[0].startsWith(pathPrefix));
 }

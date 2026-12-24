@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import { cliCommand, jsSnippet, pythonSnippet, shellQuote, xformName } from "@/lib/snippets";
+import { sanitize, withoutSdkDefaults } from "@/server/recorder/recorder";
+
+describe("xformName", () => {
+  it.each([
+    ["ListBuckets", "list-buckets"],
+    ["ListObjectsV2", "list-objects-v2"],
+    ["FunctionName", "function-name"],
+    ["GetBucketAcl", "get-bucket-acl"],
+    ["DescribeDBInstances", "describe-db-instances"],
+    ["CreateDBSnapshot", "create-db-snapshot"],
+    ["ListAccessKeys", "list-access-keys"],
+    ["DescribeVPCs", "describe-vpcs"],
+    ["ContentMD5", "content-md5"],
+    ["SSEKMSKeyId", "ssekms-key-id"],
+    ["already-kebab", "already-kebab"],
+  ])("%s → %s", (input, expected) => {
+    expect(xformName(input)).toBe(expected);
+  });
+
+  it("makes snake_case for boto3", () => {
+    expect(xformName("ListObjectsV2", "_")).toBe("list_objects_v2");
+  });
+});
+
+describe("shellQuote", () => {
+  it("leaves safe values alone and quotes the rest", () => {
+    expect(shellQuote("my-bucket")).toBe("my-bucket");
+    expect(shellQuote("folder/file.txt")).toBe("folder/file.txt");
+    expect(shellQuote("hello world")).toBe("'hello world'");
+    expect(shellQuote("it's")).toBe(`'it'\\''s'`);
+    expect(shellQuote('{"a":1}')).toBe(`'{"a":1}'`);
+  });
+});
+
+describe("cliCommand", () => {
+  it("maps S3 to s3api with kebab-case options", () => {
+    expect(cliCommand("s3", "ListObjectsV2", { Bucket: "demo", Prefix: "photos/", Delimiter: "/" })).toBe(
+      "aws s3api list-objects-v2 --bucket demo --prefix photos/ --delimiter /",
+    );
+  });
+
+  it("uses a file for binary bodies and adds required output files", () => {
+    expect(cliCommand("s3", "PutObject", { Bucket: "b", Key: "k.txt", Body: { __blob: true, bytes: 5 } })).toBe(
+      "aws s3api put-object --bucket b --key k.txt --body ./file-to-upload",
+    );
+    expect(cliCommand("s3", "GetObject", { Bucket: "b", Key: "k.txt" })).toBe(
+      "aws s3api get-object --bucket b --key k.txt downloaded-file",
+    );
+  });
+
+  it("leaves out an empty body", () => {
+    expect(cliCommand("s3", "PutObject", { Bucket: "b", Key: "photos/", Body: { __blob: true, bytes: 0 } })).toBe(
+      "aws s3api put-object --bucket b --key photos/",
+    );
+  });
+
+  it("handles Lambda zip files and payloads", () => {
+    expect(
+      cliCommand("lambda", "CreateFunction", {
+        FunctionName: "hello",
+        Runtime: "nodejs22.x",
+        Code: { ZipFile: { __blob: true } },
+      }),
+    ).toBe("aws lambda create-function --function-name hello --runtime nodejs22.x --zip-file fileb://function.zip");
+    expect(cliCommand("lambda", "Invoke", { FunctionName: "hello", Payload: { __blob: true } })).toBe(
+      "aws lambda invoke --function-name hello --payload file://event.json --cli-binary-format raw-in-base64-out response.json",
+    );
+  });
+
+  it("passes structures as JSON, and booleans and numbers natively", () => {
+    expect(
+      cliCommand("dynamodb", "PutItem", { TableName: "Movies", Item: { pk: { S: "a b" } } }),
+    ).toBe(`aws dynamodb put-item --table-name Movies --item '{"pk":{"S":"a b"}}'`);
+    expect(cliCommand("logs", "GetLogEvents", { limit: 50, startFromHead: true, logGroupName: "g" })).toBe(
+      "aws logs get-log-events --limit 50 --start-from-head --log-group-name g",
+    );
+    expect(cliCommand("logs", "GetLogEvents", { startFromHead: false })).toBe(
+      "aws logs get-log-events --no-start-from-head",
+    );
+  });
+});
+
+describe("SDK snippets", () => {
+  it("writes JavaScript v3 code", () => {
+    expect(jsSnippet("s3", "CreateBucket", { Bucket: "demo" })).toBe(
+      [
+        'import { S3Client, CreateBucketCommand } from "@aws-sdk/client-s3";',
+        "",
+        "const client = new S3Client({});",
+        "const response = await client.send(new CreateBucketCommand({",
+        '  Bucket: "demo",',
+        "}));",
+      ].join("\n"),
+    );
+  });
+
+  it("writes boto3 code", () => {
+    expect(pythonSnippet("s3", "ListObjectsV2", { Bucket: "demo", MaxKeys: 10 })).toBe(
+      [
+        "import boto3",
+        "",
+        'client = boto3.client("s3")',
+        "response = client.list_objects_v2(",
+        '    Bucket="demo",',
+        "    MaxKeys=10,",
+        ")",
+      ].join("\n"),
+    );
+    expect(pythonSnippet("s3", "ListBuckets", {})).toContain("client.list_buckets()");
+  });
+});
+
+describe("sanitize", () => {
+  it("masks secrets and replaces bytes", () => {
+    expect(
+      sanitize({
+        AccessKey: { AccessKeyId: "AKIA", SecretAccessKey: "shh" },
+        Password: "pw",
+        Body: new Uint8Array(3),
+        $metadata: { httpStatusCode: 200 },
+        When: new Date("2026-01-01T00:00:00Z"),
+      }),
+    ).toEqual({
+      AccessKey: { AccessKeyId: "AKIA", SecretAccessKey: "********" },
+      Password: "********",
+      Body: { __blob: true, bytes: 3 },
+      When: "2026-01-01T00:00:00.000Z",
+    });
+  });
+});
+
+describe("withoutSdkDefaults", () => {
+  it("drops checksum settings the S3 client adds by itself", () => {
+    expect(withoutSdkDefaults("s3", { Bucket: "b", ChecksumAlgorithm: "CRC32", ChecksumMode: "ENABLED" })).toEqual({
+      Bucket: "b",
+    });
+    expect(withoutSdkDefaults("s3", { Bucket: "b", ChecksumAlgorithm: "SHA256" })).toEqual({
+      Bucket: "b",
+      ChecksumAlgorithm: "SHA256",
+    });
+  });
+});

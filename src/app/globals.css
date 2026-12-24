@@ -8,3 +8,26 @@
 .console-footer {
   padding: 16px 0;
 }
+
+.code-block {
+  position: relative;
+  border: 1px solid #c6c6cd;
+  border-radius: 8px;
+  background: #f9f9fa;
+}
+
+.code-block pre {
+  margin: 0;
+  padding: 12px 44px 12px 12px;
+  overflow-x: auto;
+  font-family: Monaco, Menlo, Consolas, "Courier Prime", Courier, "Courier New", monospace;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre;
+}
+
+.code-block-copy {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
