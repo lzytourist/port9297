@@ -5,18 +5,19 @@ import { useRouter } from "next/navigation";
 import { useCollection } from "@cloudscape-design/collection-hooks";
 import Box from "@cloudscape-design/components/box";
 import Button from "@cloudscape-design/components/button";
+import ButtonDropdown from "@cloudscape-design/components/button-dropdown";
 import Header from "@cloudscape-design/components/header";
-import Link from "@cloudscape-design/components/link";
 import Pagination from "@cloudscape-design/components/pagination";
 import SpaceBetween from "@cloudscape-design/components/space-between";
+import StatusIndicator from "@cloudscape-design/components/status-indicator";
 import Table from "@cloudscape-design/components/table";
 import TextFilter from "@cloudscape-design/components/text-filter";
-import ConfirmModal from "@/components/ConfirmModal";
+import { ConsoleLink } from "@/components/ConsoleLink";
+import { DeleteTableModal, refreshTable, TableStatus, tableHref } from "@/components/dynamodb";
 import { useApi } from "@/components/InstanceProvider";
 import { useAction, useBreadcrumbs } from "@/components/PageChrome";
 import { api } from "@/lib/api";
-import { keyLabel, TableStatus } from "@/components/dynamodb";
-import type { TableSummary } from "@/lib/dynamodb";
+import { capacityModeLabel, sizeLabel, TABLE_CLASSES, type TableSummary } from "@/lib/dynamodb";
 
 export default function TablesPage() {
   useBreadcrumbs([
@@ -25,56 +26,74 @@ export default function TablesPage() {
   ]);
   const router = useRouter();
   const run = useAction();
-  const { data, isLoading, mutate } = useApi<{ tables: TableSummary[] }>("/api/dynamodb/tables");
+  const { data, isLoading, error, mutate } = useApi<{ tables: TableSummary[] }>("/api/dynamodb/tables");
   const [deleting, setDeleting] = useState(false);
-
-  const { items, collectionProps, filterProps, paginationProps, filteredItemsCount, actions } = useCollection(
-    data?.tables ?? [],
-    {
-      filtering: {
-        empty: (
-          <Box textAlign="center" color="inherit">
-            <SpaceBetween size="xs">
-              <b>No tables</b>
-              <Box variant="p" color="inherit">
-                A table stores items, each identified by its primary key.
-              </Box>
-              <Button onClick={() => router.push("/dynamodb/create")}>Create table</Button>
-            </SpaceBetween>
-          </Box>
-        ),
-        noMatch: (
-          <Box textAlign="center" color="inherit">
-            <b>No tables match the filter.</b>
-          </Box>
-        ),
-      },
-      pagination: { pageSize: 20 },
-      sorting: { defaultState: { sortingColumn: { sortingField: "name" } } },
-      selection: {},
+  const { items, collectionProps, filterProps, paginationProps, filteredItemsCount, actions } = useCollection(data?.tables ?? [], {
+    filtering: {
+      empty: (
+        <Box textAlign="center" color="inherit">
+          <SpaceBetween size="xs">
+            <b>No tables</b>
+            <Box color="inherit">You have no tables in this account in this AWS Region.</Box>
+            <Button onClick={() => router.push("/dynamodb/create")}>Create table</Button>
+          </SpaceBetween>
+        </Box>
+      ),
+      noMatch: (
+        <Box textAlign="center" color="inherit">
+          <b>No matches</b>
+        </Box>
+      ),
     },
-  );
+    pagination: { pageSize: 20 },
+    sorting: { defaultState: { sortingColumn: { sortingField: "name" } } },
+    selection: {},
+  });
   const selected = collectionProps.selectedItems?.[0];
-  const open = (name: string) => `/dynamodb/tables/${name}`;
 
   return (
     <>
       <Table
         {...collectionProps}
         variant="full-page"
+        selectionType="single"
+        trackBy="name"
+        items={items}
         loading={isLoading}
         loadingText="Loading tables"
-        items={items}
-        trackBy="name"
-        selectionType="single"
         header={
           <Header
             variant="awsui-h1-sticky"
             counter={data ? `(${data.tables.length})` : undefined}
-            description="Tables store your data as items with a primary key."
             actions={
               <SpaceBetween direction="horizontal" size="xs">
                 <Button iconName="refresh" ariaLabel="Refresh" onClick={() => mutate()} />
+                <ButtonDropdown
+                  disabled={!selected}
+                  items={[
+                    { id: "settings", text: "Update settings" },
+                    { id: "explore", text: "Explore items" },
+                    { id: "on-demand", text: "Update to on-demand capacity mode", disabled: selected?.billingMode === "PAY_PER_REQUEST" },
+                  ]}
+                  onItemClick={async ({ detail }) => {
+                    if (!selected) return;
+                    if (detail.id === "settings") router.push(tableHref(selected.name, "settings"));
+                    else if (detail.id === "explore") router.push(`/dynamodb/explore?table=${encodeURIComponent(selected.name)}`);
+                    else {
+                      const done = await run(
+                        () =>
+                          api(`/api/dynamodb/tables/${selected.name}/settings`, {
+                            method: "PUT",
+                            body: JSON.stringify({ setting: "capacity", value: { billingMode: "PAY_PER_REQUEST" } }),
+                          }),
+                        `The capacity mode of "${selected.name}" is being updated to on-demand.`,
+                      );
+                      if (done.ok) await refreshTable(selected.name);
+                    }
+                  }}
+                >
+                  Actions
+                </ButtonDropdown>
                 <Button disabled={!selected} onClick={() => setDeleting(true)}>
                   Delete
                 </Button>
@@ -87,57 +106,37 @@ export default function TablesPage() {
             Tables
           </Header>
         }
-        filter={
-          <TextFilter {...filterProps} filteringPlaceholder="Find tables by name" countText={`${filteredItemsCount} matches`} />
-        }
+        filter={<TextFilter {...filterProps} filteringPlaceholder="Find tables by table name" countText={`${filteredItemsCount} match${filteredItemsCount === 1 ? "" : "es"}`} />}
         pagination={<Pagination {...paginationProps} />}
+        empty={error ? <Box textAlign="center" color="text-status-error">{error.message}</Box> : collectionProps.empty}
         columnDefinitions={[
-          {
-            id: "name",
-            header: "Name",
-            sortingField: "name",
-            cell: (t) => (
-              <Link
-                href={open(t.name)}
-                onFollow={(e) => {
-                  e.preventDefault();
-                  router.push(open(t.name));
-                }}
-              >
-                {t.name}
-              </Link>
-            ),
-          },
+          { id: "name", header: "Name", sortingField: "name", cell: (t) => <ConsoleLink href={tableHref(t.name)}>{t.name}</ConsoleLink> },
           { id: "status", header: "Status", cell: (t) => <TableStatus status={t.status} /> },
-          { id: "pk", header: "Partition key", cell: (t) => keyLabel(t.partitionKey) },
-          { id: "sk", header: "Sort key", cell: (t) => keyLabel(t.sortKey) },
+          { id: "pk", header: "Partition key", cell: (t) => t.partitionKey?.name ?? "-" },
+          { id: "sk", header: "Sort key", cell: (t) => t.sortKey?.name ?? "-" },
           { id: "indexes", header: "Indexes", cell: (t) => t.indexes.length },
+          { id: "replicas", header: "Replication Regions", cell: (t) => t.replicas.length },
           {
-            id: "capacity",
-            header: "Capacity mode",
-            cell: (t) => (t.billingMode === "PAY_PER_REQUEST" ? "On-demand" : `Provisioned (${t.readCapacity} RCU, ${t.writeCapacity} WCU)`),
+            id: "protection",
+            header: "Deletion protection",
+            cell: (t) => (t.deletionProtection ? <StatusIndicator type="success">On</StatusIndicator> : <StatusIndicator type="stopped">Off</StatusIndicator>),
           },
+          { id: "read", header: "Read capacity mode", cell: (t) => capacityModeLabel(t.billingMode) },
+          { id: "write", header: "Write capacity mode", cell: (t) => capacityModeLabel(t.billingMode) },
+          { id: "size", header: "Total size", cell: (t) => sizeLabel(t.sizeBytes) },
+          { id: "class", header: "Table class", cell: (t) => TABLE_CLASSES.find((c) => c.value === t.tableClass)?.label },
         ]}
       />
-      <ConfirmModal
-        visible={deleting && !!selected}
-        title="Delete table"
-        confirmLabel="Delete table"
-        confirmPhrase="confirm"
-        warning="Deleting a table deletes all of its items and indexes. This can't be undone."
-        onDismiss={() => setDeleting(false)}
-        onConfirm={async () => {
-          const name = selected!.name;
-          await run(() => api(`/api/dynamodb/tables/${name}`, { method: "DELETE" }), `Deleted table "${name}".`);
-          setDeleting(false);
-          actions.setSelectedItems([]);
-          await mutate();
-        }}
-      >
-        <Box>
-          Delete <b>{selected?.name}</b>?
-        </Box>
-      </ConfirmModal>
+      {deleting && selected && (
+        <DeleteTableModal
+          table={selected.name}
+          onDismiss={() => setDeleting(false)}
+          onDeleted={() => {
+            setDeleting(false);
+            actions.setSelectedItems([]);
+          }}
+        />
+      )}
     </>
   );
 }

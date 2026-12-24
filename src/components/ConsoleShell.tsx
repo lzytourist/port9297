@@ -43,7 +43,23 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
       },
     ],
   },
-  { text: "Database", items: [{ text: "DynamoDB", href: "/dynamodb" }] },
+  {
+    text: "Database",
+    items: [
+      {
+        text: "DynamoDB",
+        href: "/dynamodb",
+        pages: [
+          { text: "Tables", href: "/dynamodb" },
+          { text: "Explore items", href: "/dynamodb/explore" },
+          { text: "PartiQL editor", href: "/dynamodb/partiql" },
+          { text: "Backups", href: "/dynamodb/backups" },
+          { text: "Exports to S3", href: "/dynamodb/exports" },
+          { text: "Imports from S3", href: "/dynamodb/imports" },
+        ],
+      },
+    ],
+  },
   {
     text: "Security, identity and compliance",
     items: [

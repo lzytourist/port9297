@@ -25,6 +25,15 @@ export const SERVICE_NAMES: Record<string, { cli: string; jsPackage: string; jsC
   sns: { cli: "sns", jsPackage: "@aws-sdk/client-sns", jsClient: "SNSClient", boto3: "sns" },
   events: { cli: "events", jsPackage: "@aws-sdk/client-eventbridge", jsClient: "EventBridgeClient", boto3: "events" },
   schemas: { cli: "schemas", jsPackage: "@aws-sdk/client-schemas", jsClient: "SchemasClient", boto3: "schemas" },
+  "application-autoscaling": {
+    cli: "application-autoscaling",
+    jsPackage: "@aws-sdk/client-application-auto-scaling",
+    jsClient: "ApplicationAutoScalingClient",
+    boto3: "application-autoscaling",
+  },
+  kinesis: { cli: "kinesis", jsPackage: "@aws-sdk/client-kinesis", jsClient: "KinesisClient", boto3: "kinesis" },
+  kms: { cli: "kms", jsPackage: "@aws-sdk/client-kms", jsClient: "KMSClient", boto3: "kms" },
+  cloudwatch: { cli: "cloudwatch", jsPackage: "@aws-sdk/client-cloudwatch", jsClient: "CloudWatchClient", boto3: "cloudwatch" },
 };
 
 /**

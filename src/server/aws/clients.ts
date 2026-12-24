@@ -1,15 +1,20 @@
 import "server-only";
 import https from "node:https";
+import { ApplicationAutoScalingClient } from "@aws-sdk/client-application-auto-scaling";
+import { CloudWatchClient } from "@aws-sdk/client-cloudwatch";
 import { CloudWatchLogsClient } from "@aws-sdk/client-cloudwatch-logs";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { EventBridgeClient } from "@aws-sdk/client-eventbridge";
 import { IAMClient } from "@aws-sdk/client-iam";
+import { KinesisClient } from "@aws-sdk/client-kinesis";
+import { KMSClient } from "@aws-sdk/client-kms";
 import { LambdaClient } from "@aws-sdk/client-lambda";
 import { S3Client } from "@aws-sdk/client-s3";
 import { SchemasClient } from "@aws-sdk/client-schemas";
 import { SNSClient } from "@aws-sdk/client-sns";
 import { SQSClient } from "@aws-sdk/client-sqs";
 import { STSClient } from "@aws-sdk/client-sts";
+import { NodeHttpHandler } from "@smithy/node-http-handler";
 import { EMULATOR_HOST, endpointFor } from "@/server/emulator/config";
 import { readInstanceFiles, type InstanceFiles } from "@/server/emulator/files";
 import { recordCall } from "@/server/recorder/recorder";
@@ -35,6 +40,11 @@ const factories = {
   sns: (c: BaseConfig) => new SNSClient(c),
   events: (c: BaseConfig) => new EventBridgeClient(c),
   schemas: (c: BaseConfig) => new SchemasClient(c),
+  autoscaling: (c: BaseConfig) => new ApplicationAutoScalingClient(c),
+  // Kinesis defaults to an HTTP/2 handler (for SubscribeToShard); the emulator speaks HTTP/1.1.
+  kinesis: (c: BaseConfig) => new KinesisClient({ ...c, requestHandler: new NodeHttpHandler({ httpsAgent: c.requestHandler.httpsAgent }) }),
+  kms: (c: BaseConfig) => new KMSClient(c),
+  cloudwatch: (c: BaseConfig) => new CloudWatchClient(c),
 };
 
 export type ServiceId = keyof typeof factories;
@@ -51,6 +61,10 @@ const recordedServiceName: Record<ServiceId, string> = {
   sns: "sns",
   events: "events",
   schemas: "schemas",
+  autoscaling: "application-autoscaling",
+  kinesis: "kinesis",
+  kms: "kms",
+  cloudwatch: "cloudwatch",
 };
 
 interface Recordable {

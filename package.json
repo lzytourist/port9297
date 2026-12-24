@@ -12,10 +12,14 @@
     "test:integration": "vitest run --config vitest.integration.config.ts --passWithNoTests"
   },
   "dependencies": {
+    "@aws-sdk/client-application-auto-scaling": "^3.1197.0",
+    "@aws-sdk/client-cloudwatch": "^3.1197.0",
     "@aws-sdk/client-cloudwatch-logs": "^3.1197.0",
     "@aws-sdk/client-dynamodb": "^3.1197.0",
     "@aws-sdk/client-eventbridge": "^3.1197.0",
     "@aws-sdk/client-iam": "^3.1197.0",
+    "@aws-sdk/client-kinesis": "^3.1197.0",
+    "@aws-sdk/client-kms": "^3.1197.0",
     "@aws-sdk/client-lambda": "^3.1197.0",
     "@aws-sdk/client-s3": "^3.1197.0",
     "@aws-sdk/client-schemas": "^3.1197.0",
@@ -27,6 +31,7 @@
     "@cloudscape-design/component-toolkit": "^1.0.0-beta.202",
     "@cloudscape-design/components": "^3.0.1442",
     "@cloudscape-design/global-styles": "^1.0.73",
+    "@smithy/node-http-handler": "^4.14.2",
     "fflate": "^0.8.4",
     "next": "16.5.3",
     "react": "19.3.1",
