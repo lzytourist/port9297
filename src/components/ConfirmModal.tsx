@@ -19,6 +19,8 @@ export default function ConfirmModal(props: {
   confirmLabel: string;
   /** If set, the user must type this exactly. */
   confirmPhrase?: string;
+  /** Keeps the confirm button off, for example until a key is deactivated. */
+  confirmDisabled?: boolean;
   warning?: React.ReactNode;
   children?: React.ReactNode;
   onConfirm: () => Promise<void> | void;
@@ -26,7 +28,7 @@ export default function ConfirmModal(props: {
 }) {
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
-  const ready = !props.confirmPhrase || typed === props.confirmPhrase;
+  const ready = !props.confirmDisabled && (!props.confirmPhrase || typed === props.confirmPhrase);
 
   const close = () => {
     setTyped("");

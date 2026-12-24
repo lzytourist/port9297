@@ -2,79 +2,67 @@
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import Alert from "@cloudscape-design/components/alert";
 import Box from "@cloudscape-design/components/box";
 import Button from "@cloudscape-design/components/button";
 import ColumnLayout from "@cloudscape-design/components/column-layout";
 import Container from "@cloudscape-design/components/container";
 import CopyToClipboard from "@cloudscape-design/components/copy-to-clipboard";
 import Header from "@cloudscape-design/components/header";
-import Modal from "@cloudscape-design/components/modal";
 import SpaceBetween from "@cloudscape-design/components/space-between";
 import StatusIndicator from "@cloudscape-design/components/status-indicator";
 import Table from "@cloudscape-design/components/table";
 import Tabs from "@cloudscape-design/components/tabs";
-import CodeBlock from "@/components/CodeBlock";
 import ConfirmModal from "@/components/ConfirmModal";
-import { AttachedPolicies, NotEnforcedNotice } from "@/components/iam";
-import { invalidate, useApi, useInstance } from "@/components/InstanceProvider";
-import { useAction, useBreadcrumbs } from "@/components/PageChrome";
+import { ConsoleLink, Field, LastAccessedTab, PermissionsTab, TagsTab } from "@/components/iam";
+import { usePrincipalBreadcrumbs } from "@/components/iam-pages";
+import { SecurityCredentials, type User } from "@/components/iam-credentials";
+import { invalidate, useApi } from "@/components/InstanceProvider";
+import { useAction } from "@/components/PageChrome";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
-
-interface User {
-  name: string;
-  arn: string;
-  createdAt?: string;
-  policies: { name: string; arn: string }[];
-  accessKeys: { id: string; status?: string; createdAt?: string }[];
-  groups: string[];
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <Box variant="awsui-key-label">{label}</Box>
-      <div>{children}</div>
-    </div>
-  );
-}
+import { groupHref, userHref } from "@/lib/iam";
 
 export default function UserPage() {
   const { user } = useParams<{ user: string }>();
+  usePrincipalBreadcrumbs("user", user);
   const router = useRouter();
   const run = useAction();
-  useBreadcrumbs([
-    { text: "IAM", href: "/iam" },
-    { text: "Users", href: "/iam/users" },
-    { text: user, href: `/iam/users/details/${user}` },
-  ]);
   const { data, error, isLoading, mutate } = useApi<User>(`/api/iam/users/${user}`);
   const [deleting, setDeleting] = useState(false);
+  const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
+  const [removingGroups, setRemovingGroups] = useState(false);
 
   if (isLoading) return <StatusIndicator type="loading">Loading user</StatusIndicator>;
   if (error || !data) return <StatusIndicator type="error">{error?.message ?? "User not found."}</StatusIndicator>;
+  const keys = data.accessKeys;
+  const keyText = (i: number) =>
+    keys[i] ? `${keys[i].id} - ${keys[i].status} - ${keys[i].createdAt ? formatDate(keys[i].createdAt) : ""}` : (
+      <ConsoleLink href={`${userHref(user)}/create-access-key`}>Create access key</ConsoleLink>
+    );
 
   return (
     <SpaceBetween size="l">
-      <Header
-        variant="h1"
-        actions={
-          <SpaceBetween direction="horizontal" size="xs">
-            <Button iconName="refresh" ariaLabel="Refresh" onClick={() => mutate()} />
-            <Button onClick={() => setDeleting(true)}>Delete</Button>
-          </SpaceBetween>
-        }
-      >
+      <Header variant="h1" actions={<Button onClick={() => setDeleting(true)}>Delete</Button>}>
         {user}
       </Header>
       <Container header={<Header variant="h2">Summary</Header>}>
         <ColumnLayout columns={3} variant="text-grid">
-          <Field label="ARN">
-            <CopyToClipboard variant="inline" textToCopy={data.arn} copySuccessText="ARN copied" copyErrorText="Couldn't copy" />
-          </Field>
-          <Field label="Created">{formatDate(data.createdAt)}</Field>
-          <Field label="Groups">{data.groups.length ? data.groups.join(", ") : "-"}</Field>
+          <SpaceBetween size="l">
+            <Field label="ARN">
+              <CopyToClipboard variant="inline" textToCopy={data.arn} copySuccessText="ARN copied" copyErrorText="Couldn't copy" />
+            </Field>
+            <Field label="Created">{formatDate(data.createdAt)}</Field>
+          </SpaceBetween>
+          <SpaceBetween size="l">
+            <Field label="Console access">
+              {data.consoleAccess ? <StatusIndicator>Enabled</StatusIndicator> : <StatusIndicator type="stopped">Disabled</StatusIndicator>}
+            </Field>
+            <Field label="Last console sign-in">{data.passwordLastUsed ? formatDate(data.passwordLastUsed) : "-"}</Field>
+          </SpaceBetween>
+          <SpaceBetween size="l">
+            <Field label="Access key 1">{keyText(0)}</Field>
+            {keys.length > 0 && <Field label="Access key 2">{keyText(1)}</Field>}
+          </SpaceBetween>
         </ColumnLayout>
       </Container>
       <Tabs
@@ -82,29 +70,81 @@ export default function UserPage() {
           {
             id: "permissions",
             label: "Permissions",
+            content: <PermissionsTab kind="user" name={user} boundary={data.permissionsBoundary} onChanged={() => mutate()} />,
+          },
+          {
+            id: "groups",
+            label: "Groups",
             content: (
-              <SpaceBetween size="l">
-                <NotEnforcedNotice />
-                <AttachedPolicies kind="user" name={user} policies={data.policies} onChanged={() => mutate()} />
-              </SpaceBetween>
+              <Table
+                items={data.groups.map((name) => ({ name }))}
+                trackBy="name"
+                selectionType="multi"
+                selectedItems={selectedGroups.map((name) => ({ name }))}
+                onSelectionChange={({ detail }) => setSelectedGroups(detail.selectedItems.map((g) => g.name))}
+                header={
+                  <Header
+                    counter={`(${data.groups.length})`}
+                    description="A user can be a member of up to 10 user groups at a time."
+                    actions={
+                      <SpaceBetween direction="horizontal" size="xs">
+                        <Button disabled={selectedGroups.length === 0} onClick={() => setRemovingGroups(true)}>
+                          Remove
+                        </Button>
+                        <Button variant="primary" onClick={() => router.push(`${userHref(user)}/add-groups`)}>
+                          Add user to groups
+                        </Button>
+                      </SpaceBetween>
+                    }
+                  >
+                    User groups membership
+                  </Header>
+                }
+                columnDefinitions={[
+                  { id: "name", header: "Group name", cell: (g) => <ConsoleLink href={groupHref(g.name)}>{g.name}</ConsoleLink> },
+                ]}
+                empty={
+                  <Box textAlign="center" color="inherit">
+                    No resources to display
+                  </Box>
+                }
+              />
             ),
           },
+          { id: "tags", label: "Tags", content: <TagsTab apiPath={`/api/iam/users/${user}/tags`} resource="user" /> },
           {
             id: "credentials",
             label: "Security credentials",
-            content: <AccessKeys user={user} keys={data.accessKeys} onChanged={() => mutate()} />,
+            content: <SecurityCredentials user={data} onChanged={() => mutate()} />,
           },
+          { id: "last-accessed", label: "Last Accessed", content: <LastAccessedTab arn={data.arn} /> },
         ]}
       />
       <ConfirmModal
+        visible={removingGroups && selectedGroups.length > 0}
+        title={`Remove ${user} from ${selectedGroups.length === 1 ? selectedGroups[0] : `${selectedGroups.length} groups`}?`}
+        confirmLabel="Remove"
+        warning="The user loses the permissions these groups give them."
+        onDismiss={() => setRemovingGroups(false)}
+        onConfirm={async () => {
+          const done = await run(
+            () => api(`/api/iam/users/${user}/groups`, { method: "DELETE", body: JSON.stringify({ groups: selectedGroups }) }),
+            `User ${user} removed from ${selectedGroups.length === 1 ? "group" : "groups"}.`,
+          );
+          setRemovingGroups(false);
+          if (done.ok) setSelectedGroups([]);
+          await mutate();
+        }}
+      />
+      <ConfirmModal
         visible={deleting}
-        title="Delete user"
+        title={`Delete ${user}?`}
         confirmLabel="Delete"
         confirmPhrase={user}
-        warning="The user's access keys, attached policies and group memberships are removed too."
+        warning="Deleting a user also deletes its access keys, password, inline policies and group memberships. This can't be undone."
         onDismiss={() => setDeleting(false)}
         onConfirm={async () => {
-          const done = await run(() => api(`/api/iam/users/${user}`, { method: "DELETE" }), `Deleted user "${user}".`, {
+          const done = await run(() => api(`/api/iam/users/${user}`, { method: "DELETE" }), `User ${user} deleted.`, {
             successPath: "/iam/users",
           });
           setDeleting(false);
@@ -115,131 +155,5 @@ export default function UserPage() {
         }}
       />
     </SpaceBetween>
-  );
-}
-
-function AccessKeys({ user, keys, onChanged }: { user: string; keys: User["accessKeys"]; onChanged: () => void }) {
-  const run = useAction();
-  const { port } = useInstance();
-  const [selected, setSelected] = useState<User["accessKeys"]>([]);
-  const [created, setCreated] = useState<{ id: string; secret: string } | null>(null);
-  const [deleting, setDeleting] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  return (
-    <>
-      <Table
-        items={keys}
-        trackBy="id"
-        selectionType="single"
-        selectedItems={selected}
-        onSelectionChange={({ detail }) => setSelected(detail.selectedItems)}
-        header={
-          <Header
-            counter={`(${keys.length})`}
-            description="Use access keys to call the API from the CLI and SDKs. A user can have at most two."
-            actions={
-              <SpaceBetween direction="horizontal" size="xs">
-                <Button disabled={selected.length === 0} onClick={() => setDeleting(true)}>
-                  Delete
-                </Button>
-                <Button
-                  variant="primary"
-                  loading={busy}
-                  disabled={keys.length >= 2}
-                  onClick={async () => {
-                    setBusy(true);
-                    const done = await run(
-                      () => api<{ id: string; secret: string }>(`/api/iam/users/${user}/access-keys`, { method: "POST" }),
-                      "Created an access key.",
-                    );
-                    setBusy(false);
-                    if (done.ok) {
-                      setCreated(done.value);
-                      onChanged();
-                    }
-                  }}
-                >
-                  Create access key
-                </Button>
-              </SpaceBetween>
-            }
-          >
-            Access keys
-          </Header>
-        }
-        columnDefinitions={[
-          { id: "id", header: "Access key ID", cell: (k) => k.id },
-          {
-            id: "status",
-            header: "Status",
-            cell: (k) =>
-              k.status === "Active" ? <StatusIndicator>Active</StatusIndicator> : <StatusIndicator type="stopped">{k.status}</StatusIndicator>,
-          },
-          { id: "created", header: "Created", cell: (k) => formatDate(k.createdAt) },
-        ]}
-        empty={
-          <Box textAlign="center" color="inherit">
-            No access keys.
-          </Box>
-        }
-      />
-      <Modal
-        visible={!!created}
-        header="Retrieve access key"
-        onDismiss={() => setCreated(null)}
-        footer={
-          <Box float="right">
-            <Button variant="primary" onClick={() => setCreated(null)}>
-              Done
-            </Button>
-          </Box>
-        }
-      >
-        {created && (
-          <SpaceBetween size="m">
-            <Alert type="warning">
-              This is the only time the secret access key can be viewed. Copy it now; you can&apos;t see it again.
-            </Alert>
-            <ColumnLayout columns={2} variant="text-grid">
-              <Field label="Access key">
-                <CopyToClipboard variant="inline" textToCopy={created.id} copySuccessText="Copied" copyErrorText="Couldn't copy" />
-              </Field>
-              <Field label="Secret access key">
-                <CopyToClipboard variant="inline" textToCopy={created.secret} copySuccessText="Copied" copyErrorText="Couldn't copy" />
-              </Field>
-            </ColumnLayout>
-            <Box variant="p">To call this emulator as {user} from the AWS CLI:</Box>
-            <CodeBlock
-              label="CLI commands"
-              code={[
-                `export AWS_ACCESS_KEY_ID=${created.id}`,
-                `export AWS_SECRET_ACCESS_KEY=${created.secret}`,
-                `aws sts get-caller-identity --region us-east-1 \\`,
-                `  --endpoint-url https://127.0.0.1:${port} --ca-bundle ~/.aws/emulator/${port}/ca.pem`,
-              ].join("\n")}
-            />
-          </SpaceBetween>
-        )}
-      </Modal>
-      <ConfirmModal
-        visible={deleting && selected.length > 0}
-        title="Delete access key"
-        confirmLabel="Delete"
-        confirmPhrase={selected[0]?.id}
-        warning="Programs using this key will stop working."
-        onDismiss={() => setDeleting(false)}
-        onConfirm={async () => {
-          const id = selected[0].id;
-          const done = await run(
-            () => api(`/api/iam/users/${user}/access-keys/${id}`, { method: "DELETE" }),
-            `Deleted access key ${id}.`,
-          );
-          setDeleting(false);
-          if (done.ok) setSelected([]);
-          onChanged();
-        }}
-      />
-    </>
   );
 }

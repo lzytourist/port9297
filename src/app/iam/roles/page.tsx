@@ -16,13 +16,15 @@ import { useApi } from "@/components/InstanceProvider";
 import { useAction, useBreadcrumbs } from "@/components/PageChrome";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { roleHref } from "@/lib/iam";
 
 interface RoleRow {
   name: string;
   arn: string;
   createdAt?: string;
   description?: string;
-  trustedServices: string[];
+  trustedEntities: string[];
+  lastActivity?: string;
 }
 
 export default function RolesPage() {
@@ -38,14 +40,10 @@ export default function RolesPage() {
     data?.roles ?? [],
     {
       filtering: {
-        empty: (
-          <Box textAlign="center" color="inherit">
-            <b>No roles</b>
-          </Box>
-        ),
+        fields: ["name", "description"],
         noMatch: (
           <Box textAlign="center" color="inherit">
-            <b>No roles match the filter.</b>
+            <b>No matches</b>
           </Box>
         ),
       },
@@ -54,7 +52,8 @@ export default function RolesPage() {
       selection: {},
     },
   );
-  const selected = collectionProps.selectedItems?.[0];
+  const selected = collectionProps.selectedItems ?? [];
+  const phrase = selected.length === 1 ? selected[0].name : "delete";
 
   return (
     <>
@@ -65,16 +64,16 @@ export default function RolesPage() {
         loadingText="Loading roles"
         items={items}
         trackBy="name"
-        selectionType="single"
+        selectionType="multi"
         header={
           <Header
             variant="awsui-h1-sticky"
             counter={data ? `(${data.roles.length})` : undefined}
-            description="A role is an identity with permissions that a trusted service or user assumes to get temporary credentials."
+            description="An IAM role is an identity you can create that has specific permissions with credentials that are valid for short durations. Roles can be assumed by entities that you trust."
             actions={
               <SpaceBetween direction="horizontal" size="xs">
                 <Button iconName="refresh" ariaLabel="Refresh" onClick={() => mutate()} />
-                <Button disabled={!selected} onClick={() => setDeleting(true)}>
+                <Button disabled={selected.length === 0} onClick={() => setDeleting(true)}>
                   Delete
                 </Button>
                 <Button variant="primary" onClick={() => router.push("/iam/roles/create")}>
@@ -86,34 +85,38 @@ export default function RolesPage() {
             Roles
           </Header>
         }
-        filter={<TextFilter {...filterProps} filteringPlaceholder="Find roles" countText={`${filteredItemsCount} matches`} />}
+        filter={<TextFilter {...filterProps} filteringPlaceholder="Search" countText={`${filteredItemsCount} matches`} />}
         pagination={<Pagination {...paginationProps} />}
         columnDefinitions={[
           {
             id: "name",
             header: "Role name",
             sortingField: "name",
-            cell: (u) => <ConsoleLink href={`/iam/roles/details/${u.name}`}>{u.name}</ConsoleLink>,
+            cell: (r) => <ConsoleLink href={roleHref(r.name)}>{r.name}</ConsoleLink>,
           },
           {
             id: "trusted",
             header: "Trusted entities",
-            cell: (u) => (u.trustedServices.length ? `AWS Service: ${u.trustedServices.map((s) => s.replace(/\.amazonaws\.com$/, "")).join(", ")}` : "-"),
+            cell: (r) => (r.trustedEntities.length ? r.trustedEntities.join(", ") : "-"),
           },
-          { id: "description", header: "Description", cell: (u) => u.description ?? "-" },
-          { id: "created", header: "Created", sortingField: "createdAt", cell: (u) => formatDate(u.createdAt) },
+          { id: "last", header: "Last activity", cell: (r) => (r.lastActivity ? formatDate(r.lastActivity) : "-") },
         ]}
       />
       <ConfirmModal
-        visible={deleting && !!selected}
-        title="Delete role"
+        visible={deleting && selected.length > 0}
+        title={selected.length === 1 ? `Delete ${selected[0].name}?` : `Delete ${selected.length} roles?`}
         confirmLabel="Delete"
-        confirmPhrase={selected?.name}
-        warning="Attached policies are detached first. Services using this role will lose its permissions."
+        confirmPhrase={phrase}
+        warning="Deleting a role also removes its attached policies and inline policies. Anything that uses the role loses its permissions."
         onDismiss={() => setDeleting(false)}
         onConfirm={async () => {
-          const name = selected!.name;
-          await run(() => api(`/api/iam/roles/${name}`, { method: "DELETE" }), `Deleted role "${name}".`);
+          const names = selected.map((r) => r.name);
+          await run(
+            async () => {
+              for (const name of names) await api(`/api/iam/roles/${name}`, { method: "DELETE" });
+            },
+            names.length === 1 ? `Role ${names[0]} deleted.` : `${names.length} roles deleted.`,
+          );
           setDeleting(false);
           actions.setSelectedItems([]);
           await mutate();

@@ -21,7 +21,7 @@ import { functionNameError, RUNTIMES, type RuntimeId } from "@/lib/lambda";
 interface Role {
   name: string;
   arn: string;
-  trustedServices: string[];
+  trustedEntities: string[];
 }
 
 export default function CreateFunctionPage() {
@@ -42,7 +42,7 @@ export default function CreateFunctionPage() {
   const { data: rolesData, isLoading: rolesLoading } = useApi<{ roles: Role[] }>(
     roleMode === "existing" ? "/api/iam/roles" : null,
   );
-  const lambdaRoles = (rolesData?.roles ?? []).filter((r) => r.trustedServices.includes("lambda.amazonaws.com"));
+  const lambdaRoles = (rolesData?.roles ?? []).filter((r) => r.trustedEntities.includes("AWS Service: lambda"));
 
   const nameError = functionNameError(name);
   const roleMissing = roleMode === "existing" && !roleArn;

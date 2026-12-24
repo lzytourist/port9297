@@ -12,15 +12,19 @@ import Table from "@cloudscape-design/components/table";
 import TextFilter from "@cloudscape-design/components/text-filter";
 import ConfirmModal from "@/components/ConfirmModal";
 import { ConsoleLink } from "@/components/iam";
+import type { UserRow } from "@/components/iam-pages";
 import { useApi } from "@/components/InstanceProvider";
 import { useAction, useBreadcrumbs } from "@/components/PageChrome";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { userHref } from "@/lib/iam";
 
-interface UserRow {
-  name: string;
-  arn: string;
-  createdAt?: string;
+/** "5 days" style age, as in the console's key age column. */
+function age(iso?: string): string {
+  if (!iso) return "-";
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+  if (days < 1) return "Today";
+  return `${days} day${days === 1 ? "" : "s"}`;
 }
 
 export default function UsersPage() {
@@ -36,14 +40,9 @@ export default function UsersPage() {
     data?.users ?? [],
     {
       filtering: {
-        empty: (
-          <Box textAlign="center" color="inherit">
-            <b>No users</b>
-          </Box>
-        ),
         noMatch: (
           <Box textAlign="center" color="inherit">
-            <b>No users match the filter.</b>
+            <b>No matches</b>
           </Box>
         ),
       },
@@ -52,7 +51,8 @@ export default function UsersPage() {
       selection: {},
     },
   );
-  const selected = collectionProps.selectedItems?.[0];
+  const selected = collectionProps.selectedItems ?? [];
+  const phrase = selected.length === 1 ? selected[0].name : "confirm";
 
   return (
     <>
@@ -63,16 +63,16 @@ export default function UsersPage() {
         loadingText="Loading users"
         items={items}
         trackBy="name"
-        selectionType="single"
+        selectionType="multi"
         header={
           <Header
             variant="awsui-h1-sticky"
             counter={data ? `(${data.users.length})` : undefined}
-            description="An IAM user is an identity with long-term credentials that is used to interact with AWS."
+            description="An IAM user is an identity with long-term credentials that is used to interact with AWS in an account."
             actions={
               <SpaceBetween direction="horizontal" size="xs">
                 <Button iconName="refresh" ariaLabel="Refresh" onClick={() => mutate()} />
-                <Button disabled={!selected} onClick={() => setDeleting(true)}>
+                <Button disabled={selected.length === 0} onClick={() => setDeleting(true)}>
                   Delete
                 </Button>
                 <Button variant="primary" onClick={() => router.push("/iam/users/create")}>
@@ -84,29 +84,39 @@ export default function UsersPage() {
             Users
           </Header>
         }
-        filter={<TextFilter {...filterProps} filteringPlaceholder="Find users" countText={`${filteredItemsCount} matches`} />}
+        filter={<TextFilter {...filterProps} filteringPlaceholder="Search" countText={`${filteredItemsCount} matches`} />}
         pagination={<Pagination {...paginationProps} />}
         columnDefinitions={[
           {
             id: "name",
             header: "User name",
             sortingField: "name",
-            cell: (u) => <ConsoleLink href={`/iam/users/details/${u.name}`}>{u.name}</ConsoleLink>,
+            cell: (u) => <ConsoleLink href={userHref(u.name)}>{u.name}</ConsoleLink>,
           },
-          { id: "arn", header: "ARN", cell: (u) => u.arn },
-          { id: "created", header: "Created", sortingField: "createdAt", cell: (u) => formatDate(u.createdAt) },
+          { id: "path", header: "Path", cell: (u) => u.path ?? "/" },
+          { id: "groups", header: "Groups", sortingField: "groups", cell: (u) => u.groups },
+          { id: "last", header: "Last activity", cell: (u) => (u.passwordLastUsed ? formatDate(u.passwordLastUsed) : "-") },
+          { id: "signin", header: "Console last sign-in", cell: (u) => (u.passwordLastUsed ? formatDate(u.passwordLastUsed) : "-") },
+          { id: "key", header: "Access key ID", cell: (u) => (u.accessKeyId ? `Active - ${u.accessKeyId}` : "-") },
+          { id: "keyage", header: "Active key age", cell: (u) => age(u.accessKeyCreatedAt) },
+          { id: "created", header: "Creation time", sortingField: "createdAt", cell: (u) => formatDate(u.createdAt) },
         ]}
       />
       <ConfirmModal
-        visible={deleting && !!selected}
-        title="Delete user"
+        visible={deleting && selected.length > 0}
+        title={selected.length === 1 ? `Delete ${selected[0].name}?` : `Delete ${selected.length} users?`}
         confirmLabel="Delete"
-        confirmPhrase={selected?.name}
-        warning="The user's access keys, attached policies and group memberships are removed too."
+        confirmPhrase={phrase}
+        warning="Deleting a user also deletes its access keys, password, inline policies and group memberships. This can't be undone."
         onDismiss={() => setDeleting(false)}
         onConfirm={async () => {
-          const name = selected!.name;
-          await run(() => api(`/api/iam/users/${name}`, { method: "DELETE" }), `Deleted user "${name}".`);
+          const names = selected.map((u) => u.name);
+          await run(
+            async () => {
+              for (const name of names) await api(`/api/iam/users/${name}`, { method: "DELETE" });
+            },
+            names.length === 1 ? `User ${names[0]} deleted.` : `${names.length} users deleted.`,
+          );
           setDeleting(false);
           actions.setSelectedItems([]);
           await mutate();

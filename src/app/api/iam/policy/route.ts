@@ -1,11 +1,11 @@
 import { route, targetOf } from "@/server/http";
-import { deletePolicy, getPolicy, policyArnParam } from "@/server/services/iam";
+import { deletePolicy, getPolicy, versionIdParam } from "@/server/services/iam";
+import { arnOf } from "./shared";
 
-// Policy ARNs contain slashes, so they travel as ?arn= rather than in the path.
-const arnOf = (request: Request) => policyArnParam(new URL(request.url).searchParams.get("arn"));
-
+/** `?arn=&version=`: the policy with the given (or default) version's document. */
 export const GET = route(async (request) => {
-  return Response.json(await getPolicy(targetOf(request), arnOf(request)));
+  const version = new URL(request.url).searchParams.get("version");
+  return Response.json(await getPolicy(targetOf(request), arnOf(request), version ? versionIdParam(version) : undefined));
 });
 
 export const DELETE = route(async (request) => {

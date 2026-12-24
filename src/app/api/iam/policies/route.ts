@@ -1,7 +1,6 @@
-import { policyDocumentError } from "@/lib/iam";
-import { HttpError, readJson, route, targetOf } from "@/server/http";
-import { createPolicy, iamNameParam, listPolicies } from "@/server/services/iam";
-import { optionalDescription } from "../shared";
+import { readJson, route, targetOf } from "@/server/http";
+import { parsePolicyDocument } from "@/server/routes/iam";
+import { createPolicy, descriptionParam, iamNameParam, listPolicies, tagsParam } from "@/server/services/iam";
 
 /** `?scope=all` includes AWS managed policies; the default lists only your own. */
 export const GET = route(async (request) => {
@@ -9,17 +8,14 @@ export const GET = route(async (request) => {
   return Response.json({ policies: await listPolicies(targetOf(request), scope) });
 });
 
-/** Body: `{ name, description?, document }`, where document is the policy as text. */
+/** Body: `{ name, description?, document, tags? }`, where document is the policy as text. */
 export const POST = route(async (request) => {
   const body = await readJson<Record<string, unknown>>(request);
-  const name = iamNameParam(String(body.name ?? ""), 128);
-  if (typeof body.document !== "string") throw new HttpError(400, "InvalidPolicy", "Enter a policy document.");
-  const problem = policyDocumentError(body.document);
-  if (problem) throw new HttpError(400, "InvalidPolicy", problem);
   const result = await createPolicy(targetOf(request), {
-    name,
-    description: optionalDescription(body.description),
-    document: JSON.parse(body.document),
+    name: iamNameParam(body.name, 128),
+    description: descriptionParam(body.description),
+    document: parsePolicyDocument(body.document),
+    tags: tagsParam(body.tags),
   });
   return Response.json(result, { status: 201 });
 });

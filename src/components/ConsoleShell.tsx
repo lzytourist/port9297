@@ -39,6 +39,7 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
         text: "IAM",
         href: "/iam",
         pages: [
+          { text: "User groups", href: "/iam/groups" },
           { text: "Users", href: "/iam/users" },
           { text: "Roles", href: "/iam/roles" },
           { text: "Policies", href: "/iam/policies" },
