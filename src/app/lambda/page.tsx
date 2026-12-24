@@ -2,21 +2,19 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useCollection } from "@cloudscape-design/collection-hooks";
 import Box from "@cloudscape-design/components/box";
 import Button from "@cloudscape-design/components/button";
+import ButtonDropdown from "@cloudscape-design/components/button-dropdown";
 import Header from "@cloudscape-design/components/header";
-import Link from "@cloudscape-design/components/link";
-import Pagination from "@cloudscape-design/components/pagination";
 import SpaceBetween from "@cloudscape-design/components/space-between";
 import Table from "@cloudscape-design/components/table";
 import TextFilter from "@cloudscape-design/components/text-filter";
-import ConfirmModal from "@/components/ConfirmModal";
+import { ConsoleLink } from "@/components/ConsoleLink";
 import { useApi } from "@/components/InstanceProvider";
-import { useAction, useBreadcrumbs } from "@/components/PageChrome";
-import { api } from "@/lib/api";
-import { formatBytes, formatDate } from "@/lib/format";
-import { runtimeLabel, type FunctionSummary } from "@/lib/lambda";
+import { useBreadcrumbs } from "@/components/PageChrome";
+import { DeleteFunctionModal } from "@/components/lambda-function";
+import { formatDate } from "@/lib/format";
+import { functionHref, runtimeLabel, type FunctionSummary } from "@/lib/lambda";
 
 export default function FunctionsPage() {
   useBreadcrumbs([
@@ -24,60 +22,49 @@ export default function FunctionsPage() {
     { text: "Functions", href: "/lambda" },
   ]);
   const router = useRouter();
-  const run = useAction();
-  const { data, isLoading, mutate } = useApi<{ functions: FunctionSummary[] }>("/api/lambda/functions");
+  const { data, error, isLoading, mutate } = useApi<{ functions: FunctionSummary[] }>("/api/lambda/functions");
+  const [selected, setSelected] = useState<FunctionSummary[]>([]);
+  const [filter, setFilter] = useState("");
   const [deleting, setDeleting] = useState(false);
-
-  const { items, collectionProps, filterProps, paginationProps, filteredItemsCount, actions } = useCollection(
-    data?.functions ?? [],
-    {
-      filtering: {
-        empty: (
-          <Box textAlign="center" color="inherit">
-            <SpaceBetween size="xs">
-              <b>No functions</b>
-              <Box variant="p" color="inherit">
-                A Lambda function runs your code when it is invoked, without a server to manage.
-              </Box>
-              <Button onClick={() => router.push("/lambda/create")}>Create function</Button>
-            </SpaceBetween>
-          </Box>
-        ),
-        noMatch: (
-          <Box textAlign="center" color="inherit">
-            <b>No functions match the filter.</b>
-          </Box>
-        ),
-      },
-      pagination: { pageSize: 20 },
-      sorting: { defaultState: { sortingColumn: { sortingField: "name" } } },
-      selection: {},
-    },
+  const needle = filter.toLowerCase();
+  const items = (data?.functions ?? []).filter(
+    (f) => !needle || [f.name, f.description, f.runtime ?? "", f.packageType].some((x) => x.toLowerCase().includes(needle)),
   );
-  const selected = collectionProps.selectedItems?.[0];
-  const open = (name: string) => `/lambda/functions/${name}`;
+  const one = selected[0];
 
   return (
     <>
       <Table
-        {...collectionProps}
         variant="full-page"
         loading={isLoading}
         loadingText="Loading functions"
         items={items}
         trackBy="name"
         selectionType="single"
+        selectedItems={selected}
+        onSelectionChange={({ detail }) => setSelected(detail.selectedItems)}
         header={
           <Header
             variant="awsui-h1-sticky"
             counter={data ? `(${data.functions.length})` : undefined}
-            description="Functions run your code in response to events."
+            description="Each function runs your code in response to events. Choose a function to edit its code, test it and configure it."
             actions={
               <SpaceBetween direction="horizontal" size="xs">
                 <Button iconName="refresh" ariaLabel="Refresh" onClick={() => mutate()} />
-                <Button disabled={!selected} onClick={() => setDeleting(true)}>
-                  Delete
-                </Button>
+                <ButtonDropdown
+                  disabled={!one}
+                  items={[
+                    { id: "view", text: "View details" },
+                    { id: "test", text: "Test" },
+                    { id: "delete", text: "Delete" },
+                  ]}
+                  onItemClick={({ detail }) => {
+                    if (detail.id === "delete") setDeleting(true);
+                    else router.push(functionHref(one.name, detail.id === "test" ? "test" : undefined));
+                  }}
+                >
+                  Actions
+                </ButtonDropdown>
                 <Button variant="primary" onClick={() => router.push("/lambda/create")}>
                   Create function
                 </Button>
@@ -89,54 +76,46 @@ export default function FunctionsPage() {
         }
         filter={
           <TextFilter
-            {...filterProps}
-            filteringPlaceholder="Filter by function name"
-            countText={`${filteredItemsCount} matches`}
+            filteringText={filter}
+            filteringPlaceholder="Filter by attributes or search by keyword"
+            onChange={({ detail }) => setFilter(detail.filteringText)}
+            countText={`${items.length} matches`}
           />
         }
-        pagination={<Pagination {...paginationProps} />}
         columnDefinitions={[
-          {
-            id: "name",
-            header: "Function name",
-            sortingField: "name",
-            cell: (f) => (
-              <Link
-                href={open(f.name)}
-                onFollow={(e) => {
-                  e.preventDefault();
-                  router.push(open(f.name));
-                }}
-              >
-                {f.name}
-              </Link>
-            ),
-          },
-          { id: "description", header: "Description", cell: (f) => f.description ?? "-" },
-          { id: "runtime", header: "Runtime", sortingField: "runtime", cell: (f) => runtimeLabel(f.runtime) },
-          { id: "codeSize", header: "Code size", sortingField: "codeSize", cell: (f) => formatBytes(f.codeSize ?? 0) },
-          { id: "lastModified", header: "Last modified", sortingField: "lastModified", cell: (f) => formatDate(f.lastModified) },
+          { id: "name", header: "Function name", cell: (f) => <ConsoleLink href={functionHref(f.name)}>{f.name}</ConsoleLink>, sortingField: "name" },
+          { id: "description", header: "Description", cell: (f) => f.description || "-" },
+          { id: "package", header: "Package type", cell: (f) => f.packageType },
+          { id: "runtime", header: "Runtime", cell: (f) => runtimeLabel(f.runtime) },
+          { id: "modified", header: "Last modified", cell: (f) => formatDate(f.lastModified) },
         ]}
+        empty={
+          error ? (
+            <Box textAlign="center" color="text-status-error">
+              {error.message}
+            </Box>
+          ) : (
+            <Box textAlign="center" color="inherit">
+              <SpaceBetween size="xs">
+                <b>No functions</b>
+                <Box color="inherit">You don&apos;t have any functions.</Box>
+                <Button onClick={() => router.push("/lambda/create")}>Create function</Button>
+              </SpaceBetween>
+            </Box>
+          )
+        }
       />
-      <ConfirmModal
-        visible={deleting && !!selected}
-        title="Delete function"
-        confirmLabel="Delete"
-        confirmPhrase="confirm"
-        warning="Deleting a function removes its code and configuration permanently. Its execution role is kept."
-        onDismiss={() => setDeleting(false)}
-        onConfirm={async () => {
-          const name = selected!.name;
-          await run(() => api(`/api/lambda/functions/${name}`, { method: "DELETE" }), `Deleted function "${name}".`);
-          setDeleting(false);
-          actions.setSelectedItems([]);
-          await mutate();
-        }}
-      >
-        <Box>
-          Delete <b>{selected?.name}</b>?
-        </Box>
-      </ConfirmModal>
+      {deleting && one && (
+        <DeleteFunctionModal
+          name={one.name}
+          onDismiss={() => setDeleting(false)}
+          onDeleted={() => {
+            setDeleting(false);
+            setSelected([]);
+            void mutate();
+          }}
+        />
+      )}
     </>
   );
 }

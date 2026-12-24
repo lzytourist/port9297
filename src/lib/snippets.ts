@@ -21,6 +21,10 @@ export const SERVICE_NAMES: Record<string, { cli: string; jsPackage: string; jsC
   iam: { cli: "iam", jsPackage: "@aws-sdk/client-iam", jsClient: "IAMClient", boto3: "iam" },
   logs: { cli: "logs", jsPackage: "@aws-sdk/client-cloudwatch-logs", jsClient: "CloudWatchLogsClient", boto3: "logs" },
   sts: { cli: "sts", jsPackage: "@aws-sdk/client-sts", jsClient: "STSClient", boto3: "sts" },
+  sqs: { cli: "sqs", jsPackage: "@aws-sdk/client-sqs", jsClient: "SQSClient", boto3: "sqs" },
+  sns: { cli: "sns", jsPackage: "@aws-sdk/client-sns", jsClient: "SNSClient", boto3: "sns" },
+  events: { cli: "events", jsPackage: "@aws-sdk/client-eventbridge", jsClient: "EventBridgeClient", boto3: "events" },
+  schemas: { cli: "schemas", jsPackage: "@aws-sdk/client-schemas", jsClient: "SchemasClient", boto3: "schemas" },
 };
 
 /**

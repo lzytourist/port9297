@@ -2,9 +2,13 @@ import "server-only";
 import https from "node:https";
 import { CloudWatchLogsClient } from "@aws-sdk/client-cloudwatch-logs";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { EventBridgeClient } from "@aws-sdk/client-eventbridge";
 import { IAMClient } from "@aws-sdk/client-iam";
 import { LambdaClient } from "@aws-sdk/client-lambda";
 import { S3Client } from "@aws-sdk/client-s3";
+import { SchemasClient } from "@aws-sdk/client-schemas";
+import { SNSClient } from "@aws-sdk/client-sns";
+import { SQSClient } from "@aws-sdk/client-sqs";
 import { STSClient } from "@aws-sdk/client-sts";
 import { EMULATOR_HOST, endpointFor } from "@/server/emulator/config";
 import { readInstanceFiles, type InstanceFiles } from "@/server/emulator/files";
@@ -27,6 +31,10 @@ const factories = {
   dynamodb: (c: BaseConfig) => new DynamoDBClient(c),
   iam: (c: BaseConfig) => new IAMClient(c),
   logs: (c: BaseConfig) => new CloudWatchLogsClient(c),
+  sqs: (c: BaseConfig) => new SQSClient(c),
+  sns: (c: BaseConfig) => new SNSClient(c),
+  events: (c: BaseConfig) => new EventBridgeClient(c),
+  schemas: (c: BaseConfig) => new SchemasClient(c),
 };
 
 export type ServiceId = keyof typeof factories;
@@ -39,6 +47,10 @@ const recordedServiceName: Record<ServiceId, string> = {
   dynamodb: "dynamodb",
   iam: "iam",
   logs: "logs",
+  sqs: "sqs",
+  sns: "sns",
+  events: "events",
+  schemas: "schemas",
 };
 
 interface Recordable {
