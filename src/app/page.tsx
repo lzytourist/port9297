@@ -5,7 +5,9 @@ import ColumnLayout from "@cloudscape-design/components/column-layout";
 import Container from "@cloudscape-design/components/container";
 import ContentLayout from "@cloudscape-design/components/content-layout";
 import Header from "@cloudscape-design/components/header";
+import SpaceBetween from "@cloudscape-design/components/space-between";
 import StatusIndicator from "@cloudscape-design/components/status-indicator";
+import { ConsoleLink } from "@/components/ConsoleLink";
 import { useApi, useInstance } from "@/components/InstanceProvider";
 import { regionName } from "@/lib/regions";
 
@@ -16,7 +18,69 @@ interface Identity {
   region: string;
 }
 
-function KeyValue({ label, children }: { label: string; children: React.ReactNode }) {
+type Counts = Record<
+  "buckets" | "functions" | "tables" | "users" | "roles" | "logGroups",
+  number | null
+>;
+
+const RESOURCES: {
+  key: keyof Counts;
+  service: string;
+  label: string;
+  href: string;
+  hint: string;
+}[] = [
+  {
+    key: "buckets",
+    service: "S3",
+    label: "Buckets",
+    href: "/s3",
+    hint: "Store files as objects.",
+  },
+  {
+    key: "functions",
+    service: "Lambda",
+    label: "Functions",
+    href: "/lambda",
+    hint: "Run code without servers.",
+  },
+  {
+    key: "tables",
+    service: "DynamoDB",
+    label: "Tables",
+    href: "/dynamodb",
+    hint: "Key-value and document data.",
+  },
+  {
+    key: "users",
+    service: "IAM",
+    label: "Users",
+    href: "/iam/users",
+    hint: "Identities with long-term keys.",
+  },
+  {
+    key: "roles",
+    service: "IAM",
+    label: "Roles",
+    href: "/iam/roles",
+    hint: "Permissions that services assume.",
+  },
+  {
+    key: "logGroups",
+    service: "CloudWatch Logs",
+    label: "Log groups",
+    href: "/logs/groups",
+    hint: "Logs from your code.",
+  },
+];
+
+function KeyValue({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <div>
       <Box variant="awsui-key-label">{label}</Box>
@@ -28,6 +92,7 @@ function KeyValue({ label, children }: { label: string; children: React.ReactNod
 export default function ConsoleHome() {
   const { port, region } = useInstance();
   const { data: identity, error, isLoading } = useApi<Identity>("/api/whoami");
+  const { data: counts } = useApi<Counts>("/api/overview");
 
   return (
     <ContentLayout
@@ -40,29 +105,67 @@ export default function ConsoleHome() {
         </Header>
       }
     >
-      <Container header={<Header variant="h2">Connected emulator</Header>}>
-        {!port ? (
-          <StatusIndicator type="stopped">No emulator is running.</StatusIndicator>
-        ) : (
-          <ColumnLayout columns={4} variant="text-grid">
-            <KeyValue label="Endpoint">https://127.0.0.1:{port}</KeyValue>
-            <KeyValue label="Status">
-              {isLoading ? (
-                <StatusIndicator type="loading">Checking</StatusIndicator>
-              ) : error ? (
-                <StatusIndicator type="error">{error.message}</StatusIndicator>
-              ) : (
-                <StatusIndicator type="success">Connected</StatusIndicator>
-              )}
-            </KeyValue>
-            <KeyValue label="Account ID">{identity?.account ?? "-"}</KeyValue>
-            <KeyValue label="Region">
-              {regionName(region)} ({region})
-            </KeyValue>
-            <KeyValue label="Signed in as">{identity?.arn ?? "-"}</KeyValue>
-          </ColumnLayout>
+      <SpaceBetween size="l">
+        <Container header={<Header variant="h2">Connected emulator</Header>}>
+          {!port ? (
+            <StatusIndicator type="stopped">
+              No emulator is running.
+            </StatusIndicator>
+          ) : (
+            <ColumnLayout columns={4} variant="text-grid">
+              <KeyValue label="Endpoint">https://127.0.0.1:{port}</KeyValue>
+              <KeyValue label="Status">
+                {isLoading ? (
+                  <StatusIndicator type="loading">Checking</StatusIndicator>
+                ) : error ? (
+                  <StatusIndicator type="error">
+                    {error.message}
+                  </StatusIndicator>
+                ) : (
+                  <StatusIndicator type="success">Connected</StatusIndicator>
+                )}
+              </KeyValue>
+              <KeyValue label="Account ID">{identity?.account ?? "-"}</KeyValue>
+              <KeyValue label="Region">
+                {regionName(region)} ({region})
+              </KeyValue>
+              <KeyValue label="Signed in as">{identity?.arn ?? "-"}</KeyValue>
+            </ColumnLayout>
+          )}
+        </Container>
+        {port && (
+          <Container
+            header={
+              <Header
+                variant="h2"
+                description="What exists in this emulator now. Everything is lost when it stops."
+              >
+                Your resources
+              </Header>
+            }
+          >
+            <ColumnLayout columns={3} variant="text-grid">
+              {RESOURCES.map((r) => (
+                <div key={r.key}>
+                  <Box variant="awsui-key-label">
+                    {r.service}: {r.label}
+                  </Box>
+                  <div>
+                    <ConsoleLink href={r.href}>
+                      <Box variant="awsui-value-large" tagOverride="span">
+                        {counts ? (counts[r.key] ?? "-") : "…"}
+                      </Box>
+                    </ConsoleLink>
+                  </div>
+                  <Box variant="small" display="block" color="text-body-secondary">
+                    {r.hint}
+                  </Box>
+                </div>
+              ))}
+            </ColumnLayout>
+          </Container>
         )}
-      </Container>
+      </SpaceBetween>
     </ContentLayout>
   );
 }

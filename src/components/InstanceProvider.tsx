@@ -40,7 +40,7 @@ function subscribeStorage(onChange: () => void) {
 }
 
 /** A localStorage value as React state. Null during server rendering. */
-function useStoredValue(key: string): string | null {
+export function useStoredValue(key: string): string | null {
   return useSyncExternalStore(
     subscribeStorage,
     () => localStorage.getItem(key),
@@ -48,7 +48,7 @@ function useStoredValue(key: string): string | null {
   );
 }
 
-function storeValue(key: string, value: string) {
+export function storeValue(key: string, value: string) {
   localStorage.setItem(key, value);
   window.dispatchEvent(new Event(LOCAL_CHANGE));
 }
@@ -113,9 +113,13 @@ export function useApi<T>(path: string | null, config?: SWRConfiguration<T>) {
 }
 
 /**
- * Marks cached API data as stale after a change made elsewhere (for example after
+ * Marks cached API data for `path` as stale after a change made elsewhere (for example after
  * creating a bucket on another page), so lists refetch instead of showing old data.
+ * Matches the path exactly, with or without a query string, so pages below it
+ * (like a deleted function's own page) aren't refetched.
  */
-export function invalidate(pathPrefix: string): Promise<unknown> {
-  return mutateCache((key) => Array.isArray(key) && typeof key[0] === "string" && key[0].startsWith(pathPrefix));
+export function invalidate(path: string): Promise<unknown> {
+  return mutateCache(
+    (key) => Array.isArray(key) && typeof key[0] === "string" && (key[0] === path || key[0].startsWith(`${path}?`)),
+  );
 }

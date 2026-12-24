@@ -1,0 +1,22 @@
+import { route, targetOf } from "@/server/http";
+import { countTables } from "@/server/services/dynamodb";
+import { listRoles, listUsers } from "@/server/services/iam";
+import { listFunctions } from "@/server/services/lambda";
+import { listLogGroups } from "@/server/services/logs";
+import { listBuckets } from "@/server/services/s3";
+
+/** Counts resources in each service. A service that fails shows as null instead of failing the page. */
+export const GET = route(async (request) => {
+  const t = targetOf(request);
+  const count = (p: Promise<{ length: number } | number>) =>
+    p.then((v) => (typeof v === "number" ? v : v.length)).catch(() => null);
+  const [buckets, functions, tables, users, roles, logGroups] = await Promise.all([
+    count(listBuckets(t)),
+    count(listFunctions(t)),
+    count(countTables(t)),
+    count(listUsers(t)),
+    count(listRoles(t)),
+    count(listLogGroups(t)),
+  ]);
+  return Response.json({ buckets, functions, tables, users, roles, logGroups });
+});

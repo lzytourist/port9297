@@ -40,7 +40,7 @@ export default function CreateBucketPage() {
       { successPath: "/s3" },
     );
     setCreating(false);
-    if (created) {
+    if (created.ok) {
       await invalidate("/api/s3/buckets");
       router.push("/s3");
     }

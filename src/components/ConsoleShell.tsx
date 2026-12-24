@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import AppLayout from "@cloudscape-design/components/app-layout";
 import Box from "@cloudscape-design/components/box";
@@ -8,8 +8,9 @@ import Button from "@cloudscape-design/components/button";
 import Flashbar from "@cloudscape-design/components/flashbar";
 import SideNavigation from "@cloudscape-design/components/side-navigation";
 import TopNavigation from "@cloudscape-design/components/top-navigation";
+import { applyMode, Mode } from "@cloudscape-design/global-styles";
 import { CallLogPanel, CallLogProvider, useCallLog } from "@/components/CallLog";
-import { InstanceProvider, useInstance } from "@/components/InstanceProvider";
+import { InstanceProvider, storeValue, useInstance, useStoredValue } from "@/components/InstanceProvider";
 import { Breadcrumbs, PageChromeProvider, usePageChrome } from "@/components/PageChrome";
 import { REGIONS, regionName } from "@/lib/regions";
 
@@ -17,15 +18,61 @@ export const DISCLAIMER =
   "Not affiliated with or endorsed by Amazon Web Services. AWS and related marks are trademarks of Amazon.com, Inc. or its affiliates.";
 
 const MANAGE_EMULATORS = "/instances";
+const THEME_KEY = "cloudlab.theme";
+
+interface NavItem {
+  text: string;
+  href: string;
+  /** Pages of the service, shown under it. */
+  pages?: { text: string; href: string }[];
+}
 
 /** The services menu, grouped the way the console groups them. */
-const SERVICE_SECTIONS = [
+const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
   { text: "Storage", items: [{ text: "S3", href: "/s3" }] },
   { text: "Compute", items: [{ text: "Lambda", href: "/lambda" }] },
   { text: "Database", items: [{ text: "DynamoDB", href: "/dynamodb" }] },
-  { text: "Security, identity and compliance", items: [{ text: "IAM", href: "/iam" }] },
-  { text: "Management and governance", items: [{ text: "CloudWatch Logs", href: "/logs" }] },
+  {
+    text: "Security, identity and compliance",
+    items: [
+      {
+        text: "IAM",
+        href: "/iam",
+        pages: [
+          { text: "Users", href: "/iam/users" },
+          { text: "Roles", href: "/iam/roles" },
+          { text: "Policies", href: "/iam/policies" },
+        ],
+      },
+    ],
+  },
+  {
+    text: "Management and governance",
+    items: [
+      {
+        text: "CloudWatch Logs",
+        href: "/logs",
+        pages: [
+          { text: "Log groups", href: "/logs/groups" },
+          { text: "Logs Insights", href: "/logs/insights" },
+        ],
+      },
+    ],
+  },
 ];
+
+const NAV_HREFS = [
+  ...SERVICE_SECTIONS.flatMap((s) => s.items.flatMap((i) => [i.href, ...(i.pages ?? []).map((p) => p.href)])),
+  MANAGE_EMULATORS,
+];
+
+/** The nav link to highlight: the longest one that the current path starts with. */
+function activeNavHref(pathname: string): string {
+  return (
+    NAV_HREFS.filter((href) => pathname === href || pathname.startsWith(`${href}/`)).sort((a, b) => b.length - a.length)[0] ??
+    pathname
+  );
+}
 
 /** The console frame: top navigation, side navigation and the content area. */
 export default function ConsoleShell({ children }: { children: React.ReactNode }) {
@@ -47,6 +94,10 @@ function Frame({ children }: { children: React.ReactNode }) {
   const { instances, instancesLoading, port, selectPort, region, selectRegion } = useInstance();
   const callLog = useCallLog();
   const { flashes } = usePageChrome();
+  const theme = useStoredValue(THEME_KEY) === "dark" ? "dark" : "light";
+  useEffect(() => {
+    applyMode(theme === "dark" ? Mode.Dark : Mode.Light);
+  }, [theme]);
   const [splitPanelPosition, setSplitPanelPosition] = useState<"bottom" | "side">("bottom");
   const running = instances.filter((i) => i.status === "running");
 
@@ -102,6 +153,17 @@ function Frame({ children }: { children: React.ReactNode }) {
             },
             {
               type: "menu-dropdown",
+              text: theme === "dark" ? "Dark" : "Light",
+              title: "Theme",
+              description: "Theme",
+              items: [
+                { id: "light", text: "Light", itemType: "checkbox" as const, checked: theme === "light" },
+                { id: "dark", text: "Dark", itemType: "checkbox" as const, checked: theme === "dark" },
+              ],
+              onItemClick: ({ detail }) => storeValue(THEME_KEY, detail.id),
+            },
+            {
+              type: "menu-dropdown",
               text: region,
               description: "The emulator accepts every region but keeps one shared set of resources.",
               items: REGIONS.map((r) => ({
@@ -124,14 +186,23 @@ function Frame({ children }: { children: React.ReactNode }) {
         ariaLabels={{ navigation: "Services", navigationToggle: "Open services menu" }}
         navigation={
           <SideNavigation
-            activeHref={pathname}
+            activeHref={activeNavHref(pathname)}
             header={{ href: "/", text: "Console home" }}
             onFollow={follow}
             items={[
               ...SERVICE_SECTIONS.map((section) => ({
                 type: "section" as const,
                 text: section.text,
-                items: section.items.map((item) => ({ type: "link" as const, ...item })),
+                items: section.items.map((item) =>
+                  item.pages
+                    ? {
+                        type: "expandable-link-group" as const,
+                        text: item.text,
+                        href: item.href,
+                        items: item.pages.map((page) => ({ type: "link" as const, ...page })),
+                      }
+                    : { type: "link" as const, text: item.text, href: item.href },
+                ),
               })),
               { type: "divider" },
               { type: "link", text: "Manage emulators", href: MANAGE_EMULATORS },

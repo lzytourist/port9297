@@ -6,8 +6,7 @@ import { IAMClient } from "@aws-sdk/client-iam";
 import { LambdaClient } from "@aws-sdk/client-lambda";
 import { S3Client } from "@aws-sdk/client-s3";
 import { STSClient } from "@aws-sdk/client-sts";
-import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
-import { endpointFor } from "@/server/emulator/config";
+import { EMULATOR_HOST, endpointFor } from "@/server/emulator/config";
 import { readInstanceFiles, type InstanceFiles } from "@/server/emulator/files";
 import { recordCall } from "@/server/recorder/recorder";
 
@@ -26,10 +25,6 @@ const factories = {
   s3: (c: BaseConfig) => new S3Client({ ...c, forcePathStyle: true }),
   lambda: (c: BaseConfig) => new LambdaClient(c),
   dynamodb: (c: BaseConfig) => new DynamoDBClient(c),
-  dynamodbDocument: (c: BaseConfig) =>
-    DynamoDBDocumentClient.from(new DynamoDBClient(c), {
-      marshallOptions: { removeUndefinedValues: true },
-    }),
   iam: (c: BaseConfig) => new IAMClient(c),
   logs: (c: BaseConfig) => new CloudWatchLogsClient(c),
 };
@@ -42,7 +37,6 @@ const recordedServiceName: Record<ServiceId, string> = {
   s3: "s3",
   lambda: "lambda",
   dynamodb: "dynamodb",
-  dynamodbDocument: "dynamodb",
   iam: "iam",
   logs: "logs",
 };
@@ -60,8 +54,8 @@ interface Recordable {
 }
 
 /**
- * Records every call this client makes for the API call log. Runs in the build step, after
- * lib-dynamodb has converted plain values into DynamoDB attribute values.
+ * Records every call this client makes for the API call log. Runs in the build step, when
+ * the input is complete (defaults filled in) but not yet serialized.
  */
 function attachRecorder(client: Recordable, service: string, port: number, region: string) {
   client.middlewareStack.add(
@@ -163,4 +157,42 @@ export async function getClient<S extends ServiceId>(
     connection.clients.set(key, client);
   }
   return client;
+}
+
+/**
+ * Downloads a URL the emulator handed out (for example a Lambda code location), trusting
+ * the emulator's CA. Only URLs on the selected emulator are fetched, so this can't be used
+ * to reach other hosts.
+ */
+export async function fetchFromEmulator(port: number, url: string, maxBytes = 50 * 1024 * 1024): Promise<Uint8Array> {
+  const target = new URL(url);
+  if (target.protocol !== "https:" || target.hostname !== EMULATOR_HOST || Number(target.port) !== port) {
+    throw new Error("Refusing to fetch a URL that isn't on the selected emulator.");
+  }
+  const files = await readInstanceFiles(port);
+  if (!files) throw new NoEmulatorError(`No emulator is running on port ${port}.`);
+
+  return new Promise((resolve, reject) => {
+    const request = https.get(target, { ca: files.ca, timeout: 30_000 }, (response) => {
+      if (response.statusCode !== 200) {
+        response.resume();
+        reject(new Error(`The emulator answered ${response.statusCode} for the download.`));
+        return;
+      }
+      const chunks: Buffer[] = [];
+      let size = 0;
+      response.on("data", (chunk: Buffer) => {
+        size += chunk.length;
+        if (size > maxBytes) {
+          request.destroy(new Error("The download is too large."));
+          return;
+        }
+        chunks.push(chunk);
+      });
+      response.on("end", () => resolve(new Uint8Array(Buffer.concat(chunks))));
+      response.on("error", reject);
+    });
+    request.on("timeout", () => request.destroy(new Error("The download timed out.")));
+    request.on("error", reject);
+  });
 }

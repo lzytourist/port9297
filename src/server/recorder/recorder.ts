@@ -40,25 +40,32 @@ export function withCallScope<T>(fn: () => Promise<T>): Promise<{ result: T; cal
 
 const SECRET_KEY = /secret|password|token|privatekey|credentials/i;
 
+/** Binary values up to this size are shown as base64 when `binaryAsBase64` is set. */
+const MAX_BASE64_BYTES = 64 * 1024;
+
 /**
  * Makes a JSON-safe copy: masks secret fields, replaces bytes and streams with a
- * placeholder, and drops SDK metadata.
+ * placeholder, and drops SDK metadata. With `binaryAsBase64`, small binary values become
+ * base64 text instead (DynamoDB's B values, which the CLI writes as base64).
  */
-export function sanitize(value: unknown, depth = 0): unknown {
+export function sanitize(value: unknown, depth = 0, options: { binaryAsBase64?: boolean } = {}): unknown {
   if (value === null || value === undefined) return value;
   if (depth > 12) return "…";
-  if (value instanceof Uint8Array) return { __blob: true, bytes: value.byteLength } satisfies BlobPlaceholder;
+  if (value instanceof Uint8Array) {
+    if (options.binaryAsBase64 && value.byteLength <= MAX_BASE64_BYTES) return Buffer.from(value).toString("base64");
+    return { __blob: true, bytes: value.byteLength } satisfies BlobPlaceholder;
+  }
   if (typeof value === "object" && value !== null && ("pipe" in value || "getReader" in value)) {
     return { __blob: true } satisfies BlobPlaceholder; // a stream
   }
   if (value instanceof Date) return value.toISOString();
-  if (value instanceof Set) return [...value].map((v) => sanitize(v, depth + 1));
-  if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1));
+  if (value instanceof Set) return [...value].map((v) => sanitize(v, depth + 1, options));
+  if (Array.isArray(value)) return value.map((v) => sanitize(v, depth + 1, options));
   if (typeof value === "object") {
     const out: Record<string, unknown> = {};
     for (const [key, v] of Object.entries(value)) {
       if (key === "$metadata" || v === undefined) continue;
-      out[key] = SECRET_KEY.test(key) && typeof v === "string" ? MASK : sanitize(v, depth + 1);
+      out[key] = SECRET_KEY.test(key) && typeof v === "string" ? MASK : sanitize(v, depth + 1, options);
     }
     return out;
   }
@@ -91,8 +98,9 @@ export function recordCall(call: Omit<RecordedCall, "id" | "time" | "snippets" |
   input: unknown;
   output?: unknown;
 }): RecordedCall {
-  const input = withoutSdkDefaults(call.service, (sanitize(call.input) ?? {}) as Record<string, unknown>);
-  const { output, truncated } = trimOutput(sanitize(call.output));
+  const options = { binaryAsBase64: call.service === "dynamodb" };
+  const input = withoutSdkDefaults(call.service, (sanitize(call.input, 0, options) ?? {}) as Record<string, unknown>);
+  const { output, truncated } = trimOutput(sanitize(call.output, 0, options));
   const entry: RecordedCall = {
     ...call,
     id: randomUUID(),

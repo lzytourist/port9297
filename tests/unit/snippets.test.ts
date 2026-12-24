@@ -131,6 +131,14 @@ describe("sanitize", () => {
   });
 });
 
+describe("sanitize for DynamoDB", () => {
+  it("writes binary attribute values as base64, like the CLI", () => {
+    expect(sanitize({ Item: { bin: { B: new TextEncoder().encode("hello") } } }, 0, { binaryAsBase64: true })).toEqual({
+      Item: { bin: { B: "aGVsbG8=" } },
+    });
+  });
+});
+
 describe("withoutSdkDefaults", () => {
   it("drops checksum settings the S3 client adds by itself", () => {
     expect(withoutSdkDefaults("s3", { Bucket: "b", ChecksumAlgorithm: "CRC32", ChecksumMode: "ENABLED" })).toEqual({

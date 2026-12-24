@@ -31,3 +31,54 @@
   top: 4px;
   right: 4px;
 }
+
+.code-editor {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #8c8c94;
+  border-radius: 8px;
+  background: #ffffff;
+  font-family: Monaco, Menlo, Consolas, "Courier Prime", Courier, "Courier New", monospace;
+  font-size: 13px;
+  line-height: 20px;
+  resize: vertical;
+  tab-size: 2;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.code-editor:focus {
+  outline: 2px solid #006ce0;
+  outline-offset: -1px;
+}
+
+.code-editor[readonly] {
+  background: #f9f9fa;
+}
+
+/* Log event messages: keep line breaks and indentation, wrap long lines. */
+.log-message {
+  font-family: Monaco, Menlo, Consolas, "Courier New", monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+}
+
+/* Dark mode: Cloudscape adds .awsui-dark-mode to the body. */
+.awsui-dark-mode .code-block,
+.awsui-dark-mode .code-editor[readonly] {
+  border-color: #424650;
+  background: #161d26;
+}
+
+.awsui-dark-mode .code-editor {
+  border-color: #656871;
+  background: #0f141a;
+  color: #dedee3;
+}
+
+.awsui-dark-mode .code-editor:focus {
+  outline-color: #42b4ff;
+}

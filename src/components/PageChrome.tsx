@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import Alert from "@cloudscape-design/components/alert";
 import BreadcrumbGroup, { type BreadcrumbGroupProps } from "@cloudscape-design/components/breadcrumb-group";
 import Button from "@cloudscape-design/components/button";
 import type { FlashbarProps } from "@cloudscape-design/components/flashbar";
@@ -96,9 +97,19 @@ export function Breadcrumbs() {
   );
 }
 
+/** What went wrong, for showing inside a dialog. */
+export interface ActionError {
+  title: string;
+  message: string;
+  notImplemented: boolean;
+}
+
+/** The outcome of useAction: the action's value when it succeeded, or the error. */
+export type ActionResult<T> = { ok: true; value: T } | { ok: false; error: ActionError };
+
 /**
  * Runs a console action and reports the outcome as a flash message with a
- * "View API call" button. Returns the action's result, or undefined if it failed.
+ * "View API call" button. Check `ok` rather than the value: many actions succeed with no body.
  */
 export function useAction() {
   const { flash } = usePageChrome();
@@ -108,8 +119,13 @@ export function useAction() {
     async <T,>(
       action: () => Promise<T>,
       success?: string | ((result: T) => string),
-      options?: { successPath?: string },
-    ) => {
+      /**
+       * successPath: show the success message on another page (when the action navigates).
+       * inlineError: don't flash errors; the caller shows `error` itself (in a dialog, where
+       * a flash message would be hidden behind it).
+       */
+      options?: { successPath?: string; inlineError?: boolean },
+    ): Promise<ActionResult<T>> => {
       // Each message keeps the calls its own action made, even after later actions.
       const viewCall = () => {
         const id = getLastActionCallIds().at(-1);
@@ -132,18 +148,44 @@ export function useAction() {
             { path: options?.successPath },
           );
         }
-        return result;
+        return { ok: true, value: result };
       } catch (error) {
         const e = error instanceof ApiRequestError ? error : null;
-        flash({
-          type: e?.notImplemented ? "warning" : "error",
-          header: e?.notImplemented ? "Not supported by AWS Emulator yet" : (e?.code ?? "Error"),
-          content: e?.message ?? String(error),
-          action: viewCall(),
-        });
-        return undefined;
+        const details: ActionError = {
+          title: e?.notImplemented ? "Not supported by AWS Emulator yet" : (e?.code ?? "Error"),
+          message: e?.message ?? String(error),
+          notImplemented: Boolean(e?.notImplemented),
+        };
+        if (!options?.inlineError) {
+          flash({
+            type: details.notImplemented ? "warning" : "error",
+            header: details.title,
+            content: details.message,
+            action: viewCall(),
+          });
+        }
+        return { ok: false, error: details };
       }
     },
     [flash, showCall, getLastActionCallIds, beginAction],
+  );
+}
+
+/** Shows an action's error inside a dialog, with a button to open the failed API call. */
+export function ActionErrorAlert({ error }: { error: ActionError | null }) {
+  const { showLastAction } = useCallLog();
+  if (!error) return null;
+  return (
+    <Alert
+      type={error.notImplemented ? "warning" : "error"}
+      header={error.title}
+      action={
+        <Button iconName="script" onClick={showLastAction}>
+          View API call
+        </Button>
+      }
+    >
+      {error.message}
+    </Alert>
   );
 }

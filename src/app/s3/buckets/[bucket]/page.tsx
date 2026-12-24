@@ -19,7 +19,7 @@ import Tabs from "@cloudscape-design/components/tabs";
 import TextFilter from "@cloudscape-design/components/text-filter";
 import ConfirmModal from "@/components/ConfirmModal";
 import { useApi, useInstance } from "@/components/InstanceProvider";
-import { useAction, useBreadcrumbs } from "@/components/PageChrome";
+import { ActionErrorAlert, useAction, useBreadcrumbs, type ActionError } from "@/components/PageChrome";
 import { api } from "@/lib/api";
 import { baseName, fileType, formatBytes, formatDate } from "@/lib/format";
 import { folderNameError } from "@/lib/validation";
@@ -190,7 +190,7 @@ function ObjectsTab({ bucket, prefix }: { bucket: string; prefix: string }) {
                   const page = await run(() =>
                     api<Listing>(`${path}&token=${encodeURIComponent(nextToken)}`),
                   );
-                  if (page) setExtraPages((p) => [...p, page]);
+                  if (page.ok) setExtraPages((p) => [...p, page.value]);
                 }}
               >
                 Load more
@@ -300,6 +300,7 @@ function UploadModal(props: {
   const run = useAction();
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ActionError | null>(null);
 
   async function upload() {
     setBusy(true);
@@ -309,12 +310,14 @@ function UploadModal(props: {
     const result = await run(
       () => api<{ uploaded: string[] }>(`/api/s3/buckets/${props.bucket}/objects`, { method: "POST", body: form }),
       (r) => `Uploaded ${r.uploaded.length} file${r.uploaded.length === 1 ? "" : "s"}.`,
+      { inlineError: true },
     );
     setBusy(false);
-    if (result) {
+    if (result.ok) {
       setFiles([]);
+      setError(null);
       props.onDone();
-    }
+    } else setError(result.error);
   }
 
   return (
@@ -335,27 +338,30 @@ function UploadModal(props: {
         </Box>
       }
     >
-      <FormField
-        label="Files"
-        description={`Files are uploaded to s3://${props.bucket}/${props.prefix}`}
-      >
-        <FileUpload
-          multiple
-          value={files}
-          onChange={({ detail }) => setFiles(detail.value)}
-          showFileSize
-          showFileLastModified
-          i18nStrings={{
-            uploadButtonText: (multiple) => (multiple ? "Choose files" : "Choose file"),
-            dropzoneText: (multiple) => (multiple ? "Drop files to upload" : "Drop file to upload"),
-            removeFileAriaLabel: (i) => `Remove file ${i + 1}`,
-            limitShowFewer: "Show fewer files",
-            limitShowMore: "Show more files",
-            errorIconAriaLabel: "Error",
-            warningIconAriaLabel: "Warning",
-          }}
-        />
-      </FormField>
+      <SpaceBetween size="m">
+        <ActionErrorAlert error={error} />
+        <FormField
+          label="Files"
+          description={`Files are uploaded to s3://${props.bucket}/${props.prefix}`}
+        >
+          <FileUpload
+            multiple
+            value={files}
+            onChange={({ detail }) => setFiles(detail.value)}
+            showFileSize
+            showFileLastModified
+            i18nStrings={{
+              uploadButtonText: (multiple) => (multiple ? "Choose files" : "Choose file"),
+              dropzoneText: (multiple) => (multiple ? "Drop files to upload" : "Drop file to upload"),
+              removeFileAriaLabel: (i) => `Remove file ${i + 1}`,
+              limitShowFewer: "Show fewer files",
+              limitShowMore: "Show more files",
+              errorIconAriaLabel: "Error",
+              warningIconAriaLabel: "Warning",
+            }}
+          />
+        </FormField>
+      </SpaceBetween>
     </Modal>
   );
 }
@@ -370,6 +376,7 @@ function CreateFolderModal(props: {
   const run = useAction();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<ActionError | null>(null);
   const error = name ? folderNameError(name) : null;
 
   async function create() {
@@ -382,12 +389,14 @@ function CreateFolderModal(props: {
           body: JSON.stringify({ prefix: props.prefix, name }),
         }),
       `Created folder "${name}/".`,
+      { inlineError: true },
     );
     setBusy(false);
-    if (result) {
+    if (result.ok) {
       setName("");
+      setFailure(null);
       props.onDone();
-    }
+    } else setFailure(result.error);
   }
 
   return (
@@ -408,13 +417,16 @@ function CreateFolderModal(props: {
         </Box>
       }
     >
-      <FormField
-        label="Folder name"
-        description="S3 has no real folders: this creates an empty object whose name ends with a slash."
-        errorText={error ?? undefined}
-      >
-        <Input value={name} onChange={({ detail }) => setName(detail.value)} placeholder="photos" autoFocus />
-      </FormField>
+      <SpaceBetween size="m">
+        <FormField
+          label="Folder name"
+          description="S3 has no real folders: this creates an empty object whose name ends with a slash."
+          errorText={error ?? undefined}
+        >
+          <Input value={name} onChange={({ detail }) => setName(detail.value)} placeholder="photos" autoFocus />
+        </FormField>
+        <ActionErrorAlert error={failure} />
+      </SpaceBetween>
     </Modal>
   );
 }
