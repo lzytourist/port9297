@@ -52,3 +52,21 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   return data as T;
 }
+
+/**
+ * Opens a streaming console API route (such as Live Tail) and returns its body reader.
+ * Errors before the stream starts throw ApiRequestError, as `api` does.
+ */
+export async function apiStream(path: string, signal: AbortSignal): Promise<ReadableStreamDefaultReader<Uint8Array>> {
+  const headers = new Headers();
+  if (target.port) headers.set("x-emulator-port", String(target.port));
+  headers.set("x-emulator-region", target.region);
+  const response = await fetch(path, { headers, signal });
+  const callIds = response.headers.get(CALLS_HEADER);
+  if (callIds) window.dispatchEvent(new CustomEvent<string[]>(CALLS_EVENT, { detail: callIds.split(",") }));
+  if (!response.ok || !response.body) {
+    const error = (await response.json().catch(() => null))?.error ?? {};
+    throw new ApiRequestError(response.status, error.code ?? "Error", error.message ?? `Request failed (${response.status}).`, Boolean(error.notImplemented));
+  }
+  return response.body.getReader();
+}

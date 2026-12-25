@@ -84,6 +84,7 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
         pages: [
           { text: "Log groups", href: "/logs/groups" },
           { text: "Logs Insights", href: "/logs/insights" },
+          { text: "Live Tail", href: "/logs/live-tail" },
         ],
       },
     ],

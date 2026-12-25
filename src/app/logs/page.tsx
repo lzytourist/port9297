@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 
-/** CloudWatch Logs opens on its log groups, as in the console. */
-export default function LogsHome() {
+export default function LogsPage() {
   redirect("/logs/groups");
 }

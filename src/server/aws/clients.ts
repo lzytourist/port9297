@@ -224,3 +224,24 @@ export async function fetchFromEmulator(port: number, url: string, maxBytes = 50
     request.on("error", reject);
   });
 }
+
+/**
+ * A new CloudWatch Logs client for one Live Tail session. StartLiveTail keeps its response open
+ * as an event stream, so the session gets its own connection (sharing the cached client's would
+ * hold up other calls). The emulator speaks HTTP/1.1, and its endpoint takes no "stream-" host
+ * prefix, so both SDK defaults are turned off. The caller destroys the client when done.
+ */
+export async function liveTailClient(port: number, region: string): Promise<CloudWatchLogsClient> {
+  const files = await readInstanceFiles(port);
+  if (!files) throw new NoEmulatorError(`No emulator is running on port ${port}.`);
+  const client = new CloudWatchLogsClient({
+    endpoint: endpointFor(port),
+    region,
+    credentials: files.credentials,
+    maxAttempts: 1,
+    disableHostPrefix: true,
+    requestHandler: new NodeHttpHandler({ httpsAgent: new https.Agent({ ca: files.ca }) }),
+  });
+  attachRecorder(client as unknown as Recordable, "logs", port, region);
+  return client;
+}

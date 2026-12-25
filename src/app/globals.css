@@ -66,6 +66,25 @@
   margin: 0;
 }
 
+.live-tail {
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.live-tail-event {
+  padding: 4px 0;
+  border-bottom: 1px solid #e9ebed;
+}
+
+.live-tail mark {
+  background: #ffe347;
+  color: #0f141a;
+}
+
+.awsui-dark-mode .live-tail-event {
+  border-bottom-color: #424650;
+}
+
 /* Dark mode: Cloudscape adds .awsui-dark-mode to the body. */
 .awsui-dark-mode .code-block,
 .awsui-dark-mode .code-editor[readonly] {

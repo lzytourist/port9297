@@ -5,90 +5,126 @@ import { useRouter } from "next/navigation";
 import { useCollection } from "@cloudscape-design/collection-hooks";
 import Box from "@cloudscape-design/components/box";
 import Button from "@cloudscape-design/components/button";
-import FormField from "@cloudscape-design/components/form-field";
+import ButtonDropdown from "@cloudscape-design/components/button-dropdown";
 import Header from "@cloudscape-design/components/header";
-import Input from "@cloudscape-design/components/input";
-import Modal from "@cloudscape-design/components/modal";
 import Pagination from "@cloudscape-design/components/pagination";
 import SpaceBetween from "@cloudscape-design/components/space-between";
+import StatusIndicator from "@cloudscape-design/components/status-indicator";
 import Table from "@cloudscape-design/components/table";
 import TextFilter from "@cloudscape-design/components/text-filter";
-import ConfirmModal from "@/components/ConfirmModal";
 import { ConsoleLink } from "@/components/ConsoleLink";
 import { useApi } from "@/components/InstanceProvider";
-import { ActionErrorAlert, useAction, useBreadcrumbs, type ActionError } from "@/components/PageChrome";
-import RetentionSelect from "@/components/RetentionSelect";
-import { api } from "@/lib/api";
-import { formatBytes, formatDate } from "@/lib/format";
-import { groupHref, logGroupNameError, retentionLabel } from "@/lib/logs";
-
-interface GroupRow {
-  name: string;
-  retentionDays?: number;
-  storedBytes?: number;
-  createdAt?: string;
-}
+import { DeleteGroupsModal, DeletionProtectionModal, groupCrumbs, RetentionModal } from "@/components/logs";
+import { useBreadcrumbs } from "@/components/PageChrome";
+import { formatDate } from "@/lib/format";
+import { bytesLabel, groupHref, groupPageHref, insightsHref, logClassLabel, retentionLabel, tailHref, type LogGroupSummary } from "@/lib/logs";
 
 export default function LogGroupsPage() {
-  useBreadcrumbs([
-    { text: "CloudWatch Logs", href: "/logs/groups" },
-    { text: "Log groups", href: "/logs/groups" },
-  ]);
+  useBreadcrumbs(groupCrumbs());
   const router = useRouter();
-  const run = useAction();
-  const { data, isLoading, mutate } = useApi<{ groups: GroupRow[] }>("/api/logs/groups");
-  const [creating, setCreating] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const { items, collectionProps, filterProps, paginationProps, filteredItemsCount, actions } = useCollection(
-    data?.groups ?? [],
-    {
-      filtering: {
-        empty: (
-          <Box textAlign="center" color="inherit">
-            <SpaceBetween size="xs">
-              <b>No log groups</b>
-              <Box variant="p" color="inherit">
-                Lambda creates a log group for each function the first time it runs.
-              </Box>
-            </SpaceBetween>
-          </Box>
-        ),
-        noMatch: (
-          <Box textAlign="center" color="inherit">
-            <b>No log groups match the filter.</b>
-          </Box>
-        ),
-      },
-      pagination: { pageSize: 20 },
-      sorting: { defaultState: { sortingColumn: { sortingField: "name" } } },
-      selection: {},
+  const { data, isLoading, error, mutate } = useApi<{ groups: LogGroupSummary[] }>("/api/logs/groups");
+  const [modal, setModal] = useState<"retention" | "protection" | "delete" | null>(null);
+  const { items, collectionProps, filterProps, paginationProps, filteredItemsCount, actions } = useCollection(data?.groups ?? [], {
+    filtering: {
+      empty: (
+        <Box textAlign="center" color="inherit">
+          <SpaceBetween size="xs">
+            <b>No log groups</b>
+            <Box color="inherit">You don&apos;t have any log groups in this Region.</Box>
+            <Button onClick={() => router.push("/logs/groups/create")}>Create log group</Button>
+          </SpaceBetween>
+        </Box>
+      ),
+      noMatch: <Box textAlign="center" color="inherit"><b>No matches</b></Box>,
     },
-  );
-  const selected = collectionProps.selectedItems?.[0];
+    pagination: { pageSize: 50 },
+    sorting: { defaultState: { sortingColumn: { sortingField: "name" } } },
+    selection: {},
+  });
+  const selected = [...(collectionProps.selectedItems ?? [])];
+  const one = selected.length === 1 ? selected[0] : null;
+  const done = () => {
+    setModal(null);
+    actions.setSelectedItems([]);
+    void mutate();
+  };
 
   return (
     <>
       <Table
         {...collectionProps}
         variant="full-page"
+        selectionType="multi"
+        trackBy="name"
         loading={isLoading}
         loadingText="Loading log groups"
         items={items}
-        trackBy="name"
-        selectionType="single"
+        resizableColumns
         header={
           <Header
             variant="awsui-h1-sticky"
-            counter={data ? `(${data.groups.length})` : undefined}
-            description="A log group holds the log streams of one application or function."
+            counter={data ? (selected.length ? `(${selected.length}/${data.groups.length})` : `(${data.groups.length})`) : undefined}
+            description="A log group is a group of log streams that share the same retention, monitoring, and access control settings."
             actions={
               <SpaceBetween direction="horizontal" size="xs">
                 <Button iconName="refresh" ariaLabel="Refresh" onClick={() => mutate()} />
-                <Button disabled={!selected} onClick={() => setDeleting(true)}>
-                  Delete
+                <ButtonDropdown
+                  items={[
+                    { id: "retention", text: "Edit retention setting(s)", disabled: !selected.length },
+                    { id: "protection", text: "Edit deletion protection", disabled: !one },
+                    { id: "delete", text: "Delete log group(s)", disabled: !selected.length },
+                    { id: "metric", text: "Create metric filter", disabled: !one },
+                    {
+                      id: "subscriptions",
+                      text: "Subscription filters",
+                      disabled: !one,
+                      items: [
+                        { id: "sub-lambda", text: "Create Lambda subscription filter" },
+                        { id: "sub-kinesis", text: "Create Kinesis subscription filter" },
+                      ],
+                    },
+                    { id: "export", text: "Export data to Amazon S3", disabled: !one },
+                    { id: "exports", text: "View all exports to Amazon S3" },
+                    { id: "protect", text: "Create data protection policy", disabled: !one },
+                  ]}
+                  onItemClick={({ detail }) => {
+                    const name = one?.name ?? "";
+                    switch (detail.id) {
+                      case "retention":
+                      case "protection":
+                      case "delete":
+                        setModal(detail.id);
+                        break;
+                      case "metric":
+                        router.push(groupPageHref("metric-filter", name));
+                        break;
+                      case "sub-lambda":
+                        router.push(groupPageHref("subscription-filter", name, { type: "lambda" }));
+                        break;
+                      case "sub-kinesis":
+                        router.push(groupPageHref("subscription-filter", name, { type: "kinesis" }));
+                        break;
+                      case "export":
+                        router.push(groupPageHref("export", name));
+                        break;
+                      case "exports":
+                        router.push("/logs/exports");
+                        break;
+                      case "protect":
+                        router.push(groupPageHref("data-protection", name));
+                        break;
+                    }
+                  }}
+                >
+                  Actions
+                </ButtonDropdown>
+                <Button disabled={!selected.length} onClick={() => router.push(insightsHref(selected.map((g) => g.name)))}>
+                  View in Logs Insights
                 </Button>
-                <Button onClick={() => router.push("/logs/insights")}>View in Logs Insights</Button>
-                <Button variant="primary" onClick={() => setCreating(true)}>
+                <Button disabled={!selected.length || selected.length > 10} onClick={() => router.push(tailHref(selected.map((g) => g.name)))}>
+                  Start tailing
+                </Button>
+                <Button variant="primary" onClick={() => router.push("/logs/groups/create")}>
                   Create log group
                 </Button>
               </SpaceBetween>
@@ -97,111 +133,24 @@ export default function LogGroupsPage() {
             Log groups
           </Header>
         }
-        filter={
-          <TextFilter {...filterProps} filteringPlaceholder="Find log groups" countText={`${filteredItemsCount} matches`} />
-        }
+        filter={<TextFilter {...filterProps} filteringPlaceholder="Filter log groups or try prefix search" countText={`${filteredItemsCount ?? 0} matches`} />}
         pagination={<Pagination {...paginationProps} />}
         columnDefinitions={[
-          {
-            id: "name",
-            header: "Log group",
-            sortingField: "name",
-            cell: (g) => <ConsoleLink href={groupHref(g.name)}>{g.name}</ConsoleLink>,
-          },
-          { id: "retention", header: "Retention", cell: (g) => retentionLabel(g.retentionDays) },
-          { id: "stored", header: "Stored bytes", cell: (g) => formatBytes(g.storedBytes ?? 0) },
+          { id: "name", header: "Log group", sortingField: "name", cell: (g) => <ConsoleLink href={groupHref(g.name)}>{g.name}</ConsoleLink> },
+          { id: "class", header: "Log class", sortingField: "logClass", cell: (g) => logClassLabel(g.logClass) },
+          { id: "protection", header: "Data protection", cell: (g) => (g.dataProtection === "ACTIVATED" ? "Activated" : "-") },
+          { id: "retention", header: "Retention", sortingComparator: (a, b) => (a.retentionDays ?? 1e9) - (b.retentionDays ?? 1e9), cell: (g) => retentionLabel(g.retentionDays) },
+          { id: "filters", header: "Metric filters", sortingField: "metricFilterCount", cell: (g) => g.metricFilterCount || "-" },
+          { id: "deletion", header: "Deletion protection", cell: (g) => (g.deletionProtection ? <StatusIndicator type="success">On</StatusIndicator> : "Off") },
+          { id: "kms", header: "KMS key ID", cell: (g) => g.kmsKeyId?.split("/").pop() ?? "-" },
+          { id: "bytes", header: "Stored bytes", sortingField: "storedBytes", cell: (g) => bytesLabel(g.storedBytes) },
           { id: "created", header: "Creation time", sortingField: "createdAt", cell: (g) => formatDate(g.createdAt) },
         ]}
+        empty={error ? <Box textAlign="center" color="text-status-error">{error.message}</Box> : collectionProps.empty}
       />
-      {creating && (
-        <CreateGroupModal
-          onDismiss={() => setCreating(false)}
-          onCreated={() => {
-            setCreating(false);
-            void mutate();
-          }}
-        />
-      )}
-      <ConfirmModal
-        visible={deleting && !!selected}
-        title="Delete log group"
-        confirmLabel="Delete"
-        confirmPhrase="delete"
-        warning="All log streams and events in this group are deleted. This can't be undone."
-        onDismiss={() => setDeleting(false)}
-        onConfirm={async () => {
-          const name = selected!.name;
-          await run(
-            () => api(`/api/logs/group?name=${encodeURIComponent(name)}`, { method: "DELETE" }),
-            `Deleted log group "${name}".`,
-          );
-          setDeleting(false);
-          actions.setSelectedItems([]);
-          await mutate();
-        }}
-      >
-        <Box>
-          Delete <b>{selected?.name}</b>?
-        </Box>
-      </ConfirmModal>
+      {modal === "retention" && <RetentionModal groups={selected} onDismiss={() => setModal(null)} onDone={done} />}
+      {modal === "protection" && one && <DeletionProtectionModal group={one} onDismiss={() => setModal(null)} onDone={done} />}
+      {modal === "delete" && <DeleteGroupsModal groups={selected} onDismiss={() => setModal(null)} onDeleted={done} />}
     </>
-  );
-}
-
-function CreateGroupModal({ onDismiss, onCreated }: { onDismiss: () => void; onCreated: () => void }) {
-  const run = useAction();
-  const [name, setName] = useState("");
-  const [retention, setRetention] = useState(0);
-  const [touched, setTouched] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<ActionError | null>(null);
-  const error = logGroupNameError(name);
-
-  async function create() {
-    setTouched(true);
-    if (error) return;
-    setBusy(true);
-    const done = await run(
-      () => api("/api/logs/groups", { method: "POST", body: JSON.stringify({ name, retentionDays: retention || undefined }) }),
-      `Created log group "${name}".`,
-      { inlineError: true },
-    );
-    setBusy(false);
-    if (done.ok) onCreated();
-    else setFailure(done.error);
-  }
-
-  return (
-    <Modal
-      visible
-      header="Create log group"
-      onDismiss={onDismiss}
-      footer={
-        <Box float="right">
-          <SpaceBetween direction="horizontal" size="xs">
-            <Button variant="link" onClick={onDismiss}>
-              Cancel
-            </Button>
-            <Button variant="primary" loading={busy} onClick={create}>
-              Create
-            </Button>
-          </SpaceBetween>
-        </Box>
-      }
-    >
-      <SpaceBetween size="m">
-        <FormField
-          label="Log group name"
-          constraintText="Letters, numbers and . - _ / #. Names like /my-app/production help keep groups organized."
-          errorText={touched ? error : undefined}
-        >
-          <Input value={name} placeholder="/my-app/production" autoFocus onChange={({ detail }) => setName(detail.value)} />
-        </FormField>
-        <FormField label="Retention setting" description="How long to keep log events.">
-          <RetentionSelect value={retention} onChange={setRetention} />
-        </FormField>
-        <ActionErrorAlert error={failure} />
-      </SpaceBetween>
-    </Modal>
   );
 }
