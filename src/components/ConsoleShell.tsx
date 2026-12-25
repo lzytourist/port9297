@@ -102,6 +102,7 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
           { text: "Live Tail", href: "/logs/live-tail" },
         ],
       },
+      { text: "Systems Manager Parameter Store", href: "/ssm" },
     ],
   },
 ];

@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets",
+  "buckets" | "functions" | "tables" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters",
   number | null
 >;
 
@@ -92,6 +92,13 @@ const RESOURCES: {
     label: "Log groups",
     href: "/logs/groups",
     hint: "Logs from your code.",
+  },
+  {
+    key: "parameters",
+    service: "Parameter Store",
+    label: "Parameters",
+    href: "/ssm",
+    hint: "Settings your code reads by name.",
   },
 ];
 
