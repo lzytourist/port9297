@@ -10,13 +10,14 @@ import { listParameters } from "@/server/services/ssm";
 import { listRules } from "@/server/services/events";
 import { listApis } from "@/server/services/apigw";
 import { listStateMachines } from "@/server/services/sfn";
+import { countCustomerKeys } from "@/server/services/kms";
 
 /** Counts resources in each service. A service that fails shows as null instead of failing the page. */
 export const GET = route(async (request) => {
   const t = targetOf(request);
   const count = (p: Promise<{ length: number } | number>) =>
     p.then((v) => (typeof v === "number" ? v : v.length)).catch(() => null);
-  const [buckets, functions, tables, users, roles, logGroups, queues, topics, secrets, parameters, rules, apis, stateMachines] = await Promise.all([
+  const [buckets, functions, tables, users, roles, logGroups, queues, topics, secrets, parameters, rules, apis, stateMachines, keys] = await Promise.all([
     count(listBuckets(t)),
     count(listFunctions(t)),
     count(countTables(t)),
@@ -30,6 +31,7 @@ export const GET = route(async (request) => {
     count(listRules(t, "default")),
     count(listApis(t)),
     count(listStateMachines(t)),
+    count(countCustomerKeys(t)),
   ]);
-  return Response.json({ buckets, functions, tables, users, roles, logGroups, queues, topics, secrets, parameters, rules, apis, stateMachines });
+  return Response.json({ buckets, functions, tables, users, roles, logGroups, queues, topics, secrets, parameters, rules, apis, stateMachines, keys });
 });

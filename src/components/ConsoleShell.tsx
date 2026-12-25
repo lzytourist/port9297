@@ -73,6 +73,14 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
           { text: "Policies", href: "/iam/policies" },
         ],
       },
+      {
+        text: "Key Management Service",
+        href: "/kms",
+        pages: [
+          { text: "AWS managed keys", href: "/kms/aws-keys" },
+          { text: "Customer managed keys", href: "/kms/keys" },
+        ],
+      },
       { text: "Secrets Manager", href: "/secretsmanager" },
     ],
   },

@@ -299,14 +299,15 @@ export async function listKinesisStreams(t: Target) {
   return (StreamSummaries ?? []).map((s) => ({ name: s.StreamName!, arn: s.StreamARN!, status: s.StreamStatus ?? "" }));
 }
 
-/** Customer managed KMS keys, with their aliases, for "Stored in your account, and owned and managed by you". */
+/** Enabled customer managed symmetric encryption keys, with their aliases, for "Stored in your account, and owned and managed by you". */
 export async function listCustomerKeys(t: Target) {
   const kms = await getClient("kms", t.port, t.region);
   const [{ Keys }, { Aliases }] = await Promise.all([kms.send(new ListKeysCommand({})), kms.send(new ListAliasesCommand({}))]);
   const described = await Promise.all((Keys ?? []).map((k) => kms.send(new DescribeKeyCommand({ KeyId: k.KeyId! }))));
   return described
     .map((d) => d.KeyMetadata!)
-    .filter((m) => m.KeyManager === "CUSTOMER" && m.KeyState === "Enabled")
+    // Services encrypt only with symmetric encryption keys.
+    .filter((m) => m.KeyManager === "CUSTOMER" && m.KeyState === "Enabled" && m.KeySpec === "SYMMETRIC_DEFAULT" && m.KeyUsage === "ENCRYPT_DECRYPT")
     .map((m) => ({
       id: m.KeyId!,
       arn: m.Arn!,
