@@ -80,6 +80,7 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
     text: "Application integration",
     items: [
       { text: "API Gateway", href: "/apigateway" },
+      { text: "Step Functions", href: "/stepfunctions/state-machines" },
       {
         text: "Simple Notification Service",
         href: "/sns",

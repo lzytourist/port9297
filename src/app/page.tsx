@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis",
+  "buckets" | "functions" | "tables" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines",
   number | null
 >;
 
@@ -85,6 +85,13 @@ const RESOURCES: {
     label: "Queues",
     href: "/sqs",
     hint: "Messages between parts of an app.",
+  },
+  {
+    key: "stateMachines",
+    service: "Step Functions",
+    label: "State machines",
+    href: "/stepfunctions/state-machines",
+    hint: "Workflows that coordinate your functions.",
   },
   {
     key: "apis",
