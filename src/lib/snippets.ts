@@ -23,6 +23,7 @@ export const SERVICE_NAMES: Record<string, { cli: string; jsPackage: string; jsC
   sts: { cli: "sts", jsPackage: "@aws-sdk/client-sts", jsClient: "STSClient", boto3: "sts" },
   sqs: { cli: "sqs", jsPackage: "@aws-sdk/client-sqs", jsClient: "SQSClient", boto3: "sqs" },
   sns: { cli: "sns", jsPackage: "@aws-sdk/client-sns", jsClient: "SNSClient", boto3: "sns" },
+  apigatewayv2: { cli: "apigatewayv2", jsPackage: "@aws-sdk/client-apigatewayv2", jsClient: "ApiGatewayV2Client", boto3: "apigatewayv2" },
   states: { cli: "stepfunctions", jsPackage: "@aws-sdk/client-sfn", jsClient: "SFNClient", boto3: "stepfunctions" },
   ssm: { cli: "ssm", jsPackage: "@aws-sdk/client-ssm", jsClient: "SSMClient", boto3: "ssm" },
   secretsmanager: { cli: "secretsmanager", jsPackage: "@aws-sdk/client-secrets-manager", jsClient: "SecretsManagerClient", boto3: "secretsmanager" },

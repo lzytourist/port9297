@@ -16,6 +16,7 @@ import { SNSClient } from "@aws-sdk/client-sns";
 import { SQSClient } from "@aws-sdk/client-sqs";
 import { SSMClient } from "@aws-sdk/client-ssm";
 import { SFNClient } from "@aws-sdk/client-sfn";
+import { ApiGatewayV2Client } from "@aws-sdk/client-apigatewayv2";
 import { STSClient } from "@aws-sdk/client-sts";
 import { NodeHttpHandler } from "@smithy/node-http-handler";
 import { EMULATOR_HOST, endpointFor } from "@/server/emulator/config";
@@ -44,6 +45,7 @@ const factories = {
   secretsmanager: (c: BaseConfig) => new SecretsManagerClient(c),
   ssm: (c: BaseConfig) => new SSMClient(c),
   sfn: (c: BaseConfig) => new SFNClient(c),
+  apigatewayv2: (c: BaseConfig) => new ApiGatewayV2Client(c),
   events: (c: BaseConfig) => new EventBridgeClient(c),
   schemas: (c: BaseConfig) => new SchemasClient(c),
   autoscaling: (c: BaseConfig) => new ApplicationAutoScalingClient(c),
@@ -68,6 +70,7 @@ const recordedServiceName: Record<ServiceId, string> = {
   secretsmanager: "secretsmanager",
   ssm: "ssm",
   sfn: "states",
+  apigatewayv2: "apigatewayv2",
   events: "events",
   schemas: "schemas",
   autoscaling: "application-autoscaling",
