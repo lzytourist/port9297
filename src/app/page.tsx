@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "users" | "roles" | "logGroups",
+  "buckets" | "functions" | "tables" | "users" | "roles" | "logGroups" | "queues",
   number | null
 >;
 
@@ -64,6 +64,13 @@ const RESOURCES: {
     label: "Roles",
     href: "/iam/roles",
     hint: "Permissions that services assume.",
+  },
+  {
+    key: "queues",
+    service: "SQS",
+    label: "Queues",
+    href: "/sqs",
+    hint: "Messages between parts of an app.",
   },
   {
     key: "logGroups",

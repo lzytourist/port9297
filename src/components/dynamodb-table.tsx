@@ -254,13 +254,13 @@ export function IndexesTab({ table }: TabProps) {
 
 // ---------- Monitor ----------
 
-interface MetricSeries {
+export interface MetricSeries {
   id: string;
   label: string;
   points: { x: string; y: number }[];
 }
 
-const RANGES = [
+export const METRIC_RANGES = [
   { id: "1", text: "1h" },
   { id: "3", text: "3h" },
   { id: "12", text: "12h" },
@@ -269,7 +269,7 @@ const RANGES = [
   { id: "168", text: "1w" },
 ];
 
-function MetricChart({ title, unit, series, hours, loading }: { title: string; unit: string; series?: MetricSeries[]; hours: number; loading: boolean }) {
+export function MetricChart({ title, unit, series, hours, loading }: { title: string; unit: string; series?: MetricSeries[]; hours: number; loading: boolean }) {
   const end = new Date();
   const start = new Date(end.getTime() - hours * 3600_000);
   const time = (d: Date) =>
@@ -325,7 +325,7 @@ export function MonitorTab({ table, settings }: TabProps) {
         description="Metrics are recorded by the emulator for the calls your table receives."
         actions={
           <SpaceBetween direction="horizontal" size="xs">
-            <SegmentedControl selectedId={hours} onChange={({ detail }) => setHours(detail.selectedId)} label="Time range" options={RANGES} />
+            <SegmentedControl selectedId={hours} onChange={({ detail }) => setHours(detail.selectedId)} label="Time range" options={METRIC_RANGES} />
             <Button iconName="refresh" ariaLabel="Refresh metrics" onClick={() => mutate()} />
           </SpaceBetween>
         }

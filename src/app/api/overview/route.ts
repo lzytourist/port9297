@@ -2,6 +2,7 @@ import { route, targetOf } from "@/server/http";
 import { countTables } from "@/server/services/dynamodb";
 import { listRoles, listUsers } from "@/server/services/iam";
 import { listFunctions } from "@/server/services/lambda";
+import { listQueues } from "@/server/services/lambda-extras";
 import { listLogGroups } from "@/server/services/logs";
 import { listBuckets } from "@/server/services/s3";
 
@@ -10,13 +11,14 @@ export const GET = route(async (request) => {
   const t = targetOf(request);
   const count = (p: Promise<{ length: number } | number>) =>
     p.then((v) => (typeof v === "number" ? v : v.length)).catch(() => null);
-  const [buckets, functions, tables, users, roles, logGroups] = await Promise.all([
+  const [buckets, functions, tables, users, roles, logGroups, queues] = await Promise.all([
     count(listBuckets(t)),
     count(listFunctions(t)),
     count(countTables(t)),
     count(listUsers(t)),
     count(listRoles(t)),
     count(listLogGroups(t)),
+    count(listQueues(t)),
   ]);
-  return Response.json({ buckets, functions, tables, users, roles, logGroups });
+  return Response.json({ buckets, functions, tables, users, roles, logGroups, queues });
 });
