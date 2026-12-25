@@ -11,6 +11,7 @@ import { KMSClient } from "@aws-sdk/client-kms";
 import { LambdaClient } from "@aws-sdk/client-lambda";
 import { S3Client } from "@aws-sdk/client-s3";
 import { SchemasClient } from "@aws-sdk/client-schemas";
+import { SecretsManagerClient } from "@aws-sdk/client-secrets-manager";
 import { SNSClient } from "@aws-sdk/client-sns";
 import { SQSClient } from "@aws-sdk/client-sqs";
 import { STSClient } from "@aws-sdk/client-sts";
@@ -38,6 +39,7 @@ const factories = {
   logs: (c: BaseConfig) => new CloudWatchLogsClient(c),
   sqs: (c: BaseConfig) => new SQSClient(c),
   sns: (c: BaseConfig) => new SNSClient(c),
+  secretsmanager: (c: BaseConfig) => new SecretsManagerClient(c),
   events: (c: BaseConfig) => new EventBridgeClient(c),
   schemas: (c: BaseConfig) => new SchemasClient(c),
   autoscaling: (c: BaseConfig) => new ApplicationAutoScalingClient(c),
@@ -59,6 +61,7 @@ const recordedServiceName: Record<ServiceId, string> = {
   logs: "logs",
   sqs: "sqs",
   sns: "sns",
+  secretsmanager: "secretsmanager",
   events: "events",
   schemas: "schemas",
   autoscaling: "application-autoscaling",

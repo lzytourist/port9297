@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "users" | "roles" | "logGroups" | "queues" | "topics",
+  "buckets" | "functions" | "tables" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets",
   number | null
 >;
 
@@ -64,6 +64,13 @@ const RESOURCES: {
     label: "Roles",
     href: "/iam/roles",
     hint: "Permissions that services assume.",
+  },
+  {
+    key: "secrets",
+    service: "Secrets Manager",
+    label: "Secrets",
+    href: "/secretsmanager",
+    hint: "Passwords and keys your code reads.",
   },
   {
     key: "topics",

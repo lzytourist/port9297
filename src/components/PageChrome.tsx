@@ -43,7 +43,8 @@ export function PageChromeProvider({ children }: { children: React.ReactNode }) 
     (message, options) => {
       const id = `flash-${nextId.current++}`;
       const dismiss = () => setFlashes((all) => all.filter((f) => f.id !== id));
-      const path = options?.path ?? pathname;
+      // Flashes belong to a page, not its query string (secret pages are /secretsmanager/secret?name=...).
+      const path = (options?.path ?? pathname).split("?")[0];
       setFlashes((all) =>
         [{ ...message, id, path, dismissible: true, onDismiss: dismiss }, ...all.filter((f) => f.path === path)].slice(
           0,

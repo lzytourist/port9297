@@ -73,6 +73,7 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
           { text: "Policies", href: "/iam/policies" },
         ],
       },
+      { text: "Secrets Manager", href: "/secretsmanager" },
     ],
   },
   {
