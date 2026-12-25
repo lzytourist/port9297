@@ -77,7 +77,17 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
   },
   {
     text: "Application integration",
-    items: [{ text: "Simple Queue Service", href: "/sqs" }],
+    items: [
+      {
+        text: "Simple Notification Service",
+        href: "/sns",
+        pages: [
+          { text: "Topics", href: "/sns" },
+          { text: "Subscriptions", href: "/sns/subscriptions" },
+        ],
+      },
+      { text: "Simple Queue Service", href: "/sqs" },
+    ],
   },
   {
     text: "Management and governance",
