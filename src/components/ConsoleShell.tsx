@@ -9,6 +9,7 @@ import Flashbar from "@cloudscape-design/components/flashbar";
 import SideNavigation from "@cloudscape-design/components/side-navigation";
 import TopNavigation from "@cloudscape-design/components/top-navigation";
 import { applyMode, Mode } from "@cloudscape-design/global-styles";
+import { THEME_KEY } from "@/lib/theme";
 import { CallLogPanel, CallLogProvider, useCallLog } from "@/components/CallLog";
 import { InstanceProvider, storeValue, useInstance, useStoredValue } from "@/components/InstanceProvider";
 import { Breadcrumbs, PageChromeProvider, usePageChrome } from "@/components/PageChrome";
@@ -18,7 +19,6 @@ export const DISCLAIMER =
   "Not affiliated with or endorsed by Amazon Web Services. AWS and related marks are trademarks of Amazon.com, Inc. or its affiliates.";
 
 const MANAGE_EMULATORS = "/instances";
-const THEME_KEY = "cloudlab.theme";
 
 interface NavItem {
   text: string;
@@ -154,7 +154,11 @@ function Frame({ children }: { children: React.ReactNode }) {
   const { flashes } = usePageChrome();
   const theme = useStoredValue(THEME_KEY) === "dark" ? "dark" : "light";
   useEffect(() => {
-    applyMode(theme === "dark" ? Mode.Dark : Mode.Light);
+    // Read the saved choice itself: while hydrating, `theme` is still the server's "light",
+    // and applying that would undo the dark mode the layout's script already turned on.
+    const dark = localStorage.getItem(THEME_KEY) === "dark";
+    applyMode(dark ? Mode.Dark : Mode.Light);
+    document.documentElement.style.colorScheme = dark ? "dark" : "light";
   }, [theme]);
   const [splitPanelPosition, setSplitPanelPosition] = useState<"bottom" | "side">("bottom");
   const running = instances.filter((i) => i.status === "running");
