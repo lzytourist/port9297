@@ -88,6 +88,16 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
         ],
       },
       { text: "Simple Queue Service", href: "/sqs" },
+      {
+        text: "EventBridge",
+        href: "/events",
+        pages: [
+          { text: "Event buses", href: "/events/buses" },
+          { text: "Rules", href: "/events/rules" },
+          { text: "Archives", href: "/events/archives" },
+          { text: "Replays", href: "/events/replays" },
+        ],
+      },
     ],
   },
   {

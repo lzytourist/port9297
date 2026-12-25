@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters",
+  "buckets" | "functions" | "tables" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules",
   number | null
 >;
 
@@ -85,6 +85,13 @@ const RESOURCES: {
     label: "Queues",
     href: "/sqs",
     hint: "Messages between parts of an app.",
+  },
+  {
+    key: "rules",
+    service: "EventBridge",
+    label: "Rules on the default bus",
+    href: "/events/rules",
+    hint: "Route events to targets, or run on a schedule.",
   },
   {
     key: "logGroups",

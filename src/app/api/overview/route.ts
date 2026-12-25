@@ -7,13 +7,14 @@ import { listLogGroups } from "@/server/services/logs";
 import { listBuckets } from "@/server/services/s3";
 import { listSecrets } from "@/server/services/secrets";
 import { listParameters } from "@/server/services/ssm";
+import { listRules } from "@/server/services/events";
 
 /** Counts resources in each service. A service that fails shows as null instead of failing the page. */
 export const GET = route(async (request) => {
   const t = targetOf(request);
   const count = (p: Promise<{ length: number } | number>) =>
     p.then((v) => (typeof v === "number" ? v : v.length)).catch(() => null);
-  const [buckets, functions, tables, users, roles, logGroups, queues, topics, secrets, parameters] = await Promise.all([
+  const [buckets, functions, tables, users, roles, logGroups, queues, topics, secrets, parameters, rules] = await Promise.all([
     count(listBuckets(t)),
     count(listFunctions(t)),
     count(countTables(t)),
@@ -24,6 +25,7 @@ export const GET = route(async (request) => {
     count(listTopics(t)),
     count(listSecrets(t, false)),
     count(listParameters(t)),
+    count(listRules(t, "default")),
   ]);
-  return Response.json({ buckets, functions, tables, users, roles, logGroups, queues, topics, secrets, parameters });
+  return Response.json({ buckets, functions, tables, users, roles, logGroups, queues, topics, secrets, parameters, rules });
 });
