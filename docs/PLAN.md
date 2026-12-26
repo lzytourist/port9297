@@ -2,9 +2,9 @@
 
 Goal: a local console for AWS Emulator that looks and works like the AWS Management Console, so people learning AWS get familiar with it for free. See [ARCHITECTURE.md](ARCHITECTURE.md) for the design.
 
-## Open decisions
-- Product name (working name: CloudLab Console). It must not include "AWS" or "Amazon".
-- License for this project (suggestion: Apache 2.0, the same as Cloudscape).
+## Decisions
+- Product name: **Port9297** (`port9297`, after AWS Emulator's default port `127.0.0.1:9297`). Does not include "AWS" or "Amazon".
+- License: **Apache-2.0** (matching Cloudscape Design System and AWS SDK for JavaScript v3).
 
 ## Phase 0: Setup
 1. Remove the leftovers from the interrupted first attempt (`node_modules`, `package.json`, `package-lock.json`). Keep or redo `.git`.

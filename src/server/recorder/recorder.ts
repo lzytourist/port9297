@@ -28,7 +28,7 @@ const MAX_OUTPUT_CHARS = 20_000;
 const MASK = "********";
 
 // Kept on globalThis so the log survives Next.js hot reloads in development.
-const store = ((globalThis as { __cloudlabCalls?: RecordedCall[] }).__cloudlabCalls ??= []);
+const store = ((globalThis as { __port9297Calls?: RecordedCall[] }).__port9297Calls ??= []);
 
 /** Collects the ids of calls made while handling one console request. */
 const requestScope = new AsyncLocalStorage<string[]>();

@@ -1,7 +1,15 @@
 {
-  "name": "cloudlab-console",
+  "name": "port9297",
   "version": "0.1.0",
   "private": true,
+  "license": "Apache-2.0",
+  "keywords": [
+    "aws-emulator",
+    "cloudscape",
+    "local-development",
+    "cloud-console",
+    "nextjs"
+  ],
   "scripts": {
     "dev": "next dev -H 127.0.0.1",
     "build": "next build",
@@ -52,7 +60,7 @@
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
-  "description": "Local console-style UI for AWS Emulator, made for learning",
+  "description": "Port9297 — Local web console for AWS Emulator, built for learning",
   "engines": {
     "node": ">=22"
   }

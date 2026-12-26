@@ -1,0 +1,15 @@
+Port9297
+Copyright 2026 Monowar Hossain Khan and Port9297 contributors
+
+This product includes software developed with the following open-source projects:
+
+- Cloudscape Design System (@cloudscape-design/*)
+  Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+  Licensed under the Apache License, Version 2.0.
+
+- AWS SDK for JavaScript v3 (@aws-sdk/*, @smithy/*)
+  Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+  Licensed under the Apache License, Version 2.0.
+
+Not affiliated with or endorsed by Amazon Web Services. AWS and related marks
+are trademarks of Amazon.com, Inc. or its affiliates.

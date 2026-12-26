@@ -20,7 +20,7 @@ import { secretCrumbs } from "@/components/secrets";
 import { formatDate } from "@/lib/format";
 import { secretHref, type SecretSummary } from "@/lib/secrets";
 
-const SHOW_DELETED = "cloudlab.secrets.showDeleted";
+const SHOW_DELETED = "port9297.secrets.showDeleted";
 
 export default function SecretsPage() {
   useBreadcrumbs(secretCrumbs());

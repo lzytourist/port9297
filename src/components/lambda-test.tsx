@@ -102,7 +102,7 @@ function prettyIfJson(text: string): string {
  * Private test events belong to whoever made them. Here they're kept in this browser,
  * per emulator and function; shareable ones go to the schema registry.
  */
-const privateKey = (port: number | null, fn: string) => `cloudlab.lambda.events.${port}.${fn}`;
+const privateKey = (port: number | null, fn: string) => `port9297.lambda.events.${port}.${fn}`;
 const listeners = new Set<() => void>();
 const subscribe = (fn: () => void) => {
   listeners.add(fn);

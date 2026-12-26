@@ -1,6 +1,6 @@
 # Architecture
 
-Working name: **CloudLab Console** (to be confirmed).
+Project name: **Port9297**.
 A local web console for [AWS Emulator](https://github.com/aws/aws-emulator) that looks and works like the AWS Management Console, so people learning AWS can practice for free, without an AWS account.
 
 ## 1. Constraints from AWS Emulator

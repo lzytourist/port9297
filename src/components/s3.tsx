@@ -53,7 +53,7 @@ export interface Selection {
   versions: { key: string; versionId: string }[];
 }
 
-const SELECTION_KEY = "cloudlab.s3.selection";
+const SELECTION_KEY = "port9297.s3.selection";
 
 /** Keeps the selected objects for the next page (Delete, Copy, Move, ...), as the console does. */
 export function storeSelection(selection: Selection) {

@@ -26,9 +26,9 @@ interface InstanceContextValue {
 
 const InstanceContext = createContext<InstanceContextValue | null>(null);
 
-const PORT_KEY = "cloudlab.port";
-const REGION_KEY = "cloudlab.region";
-const LOCAL_CHANGE = "cloudlab:storage";
+const PORT_KEY = "port9297.port";
+const REGION_KEY = "port9297.region";
+const LOCAL_CHANGE = "port9297:storage";
 
 function subscribeStorage(onChange: () => void) {
   window.addEventListener("storage", onChange); // other tabs

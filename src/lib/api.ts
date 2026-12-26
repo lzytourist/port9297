@@ -13,9 +13,9 @@ export class ApiRequestError extends Error {
 }
 
 /** Server response header naming the SDK calls a request made (see src/server/http.ts). */
-const CALLS_HEADER = "x-cloudlab-calls";
+const CALLS_HEADER = "x-port9297-calls";
 /** Window event fired with those call ids, so the API call log can show them. */
-export const CALLS_EVENT = "cloudlab:calls";
+export const CALLS_EVENT = "port9297:calls";
 
 // The active emulator and region, set by InstanceProvider and sent with every request.
 const target: { port: number | null; region: string } = { port: null, region: "us-east-1" };

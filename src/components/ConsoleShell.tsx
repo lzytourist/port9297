@@ -187,7 +187,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         <TopNavigation
           identity={{
             href: "/",
-            title: "CloudLab Console",
+            title: "Port9297",
             onFollow: (event) => {
               event.preventDefault();
               router.push("/");

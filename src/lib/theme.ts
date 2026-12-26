@@ -1,5 +1,5 @@
 /** Where the Light/Dark choice is kept in localStorage. */
-export const THEME_KEY = "cloudlab.theme";
+export const THEME_KEY = "port9297.theme";
 
 /**
  * Runs before the page is painted (see app/layout.tsx): turns dark mode on from the saved

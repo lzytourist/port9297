@@ -137,7 +137,7 @@ function attachRecorder(client: Recordable, service: string, port: number, regio
         throw error;
       }
     },
-    { step: "build", name: "cloudlabRecorder", override: true },
+    { step: "build", name: "port9297Recorder", override: true },
   );
 }
 type ClientFor<S extends ServiceId> = ReturnType<(typeof factories)[S]>;

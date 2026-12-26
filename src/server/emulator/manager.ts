@@ -11,8 +11,8 @@ interface ManagedProcess {
 }
 
 // Kept on globalThis so the list survives Next.js hot reloads in development.
-const state = ((globalThis as { __cloudlabEmulators?: Map<number, ManagedProcess> })
-  .__cloudlabEmulators ??= new Map<number, ManagedProcess>());
+const state = ((globalThis as { __port9297Emulators?: Map<number, ManagedProcess> })
+  .__port9297Emulators ??= new Map<number, ManagedProcess>());
 
 let exitHookInstalled = false;
 function installExitHook() {

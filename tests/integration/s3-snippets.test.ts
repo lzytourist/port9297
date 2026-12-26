@@ -70,7 +70,7 @@ describe("S3 service and CLI snippets", () => {
     expect(calls.every((c) => c.ok)).toBe(true);
 
     // Replay against a second bucket so each command acts on fresh state.
-    const work = mkdtempSync(path.join(tmpdir(), "cloudlab-cli-"));
+    const work = mkdtempSync(path.join(tmpdir(), "port9297-cli-"));
     writeFileSync(path.join(work, "file-to-upload"), "hi");
     try {
       for (const call of calls) {

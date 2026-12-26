@@ -5,8 +5,8 @@ import ConsoleShell from "@/components/ConsoleShell";
 import { THEME_SCRIPT } from "@/lib/theme";
 
 export const metadata: Metadata = {
-  title: "CloudLab Console",
-  description: "A local, console-style UI for AWS Emulator, made for learning.",
+  title: "Port9297",
+  description: "A local web console for AWS Emulator, built for learning.",
 };
 
 export default function RootLayout({
