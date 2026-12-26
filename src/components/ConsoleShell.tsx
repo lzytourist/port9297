@@ -55,6 +55,24 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
     ],
   },
   {
+    text: "Networking & Content Delivery",
+    items: [
+      {
+        text: "VPC",
+        href: "/vpc",
+        pages: [
+          { text: "VPC dashboard", href: "/vpc" },
+          { text: "Your VPCs", href: "/vpc/vpcs" },
+          { text: "Subnets", href: "/vpc/subnets" },
+          { text: "Route tables", href: "/vpc/route-tables" },
+          { text: "Internet gateways", href: "/vpc/internet-gateways" },
+          { text: "Elastic IPs", href: "/vpc/elastic-ips" },
+          { text: "NAT gateways", href: "/vpc/nat-gateways" },
+        ],
+      },
+    ],
+  },
+  {
     text: "Database",
     items: [
       {
