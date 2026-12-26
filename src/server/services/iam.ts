@@ -48,6 +48,10 @@ import {
   ListGroupsCommand,
   ListGroupsForUserCommand,
   ListInstanceProfilesForRoleCommand,
+  AddRoleToInstanceProfileCommand,
+  CreateInstanceProfileCommand,
+  DeleteInstanceProfileCommand,
+  ListInstanceProfilesCommand,
   ListPoliciesCommand,
   ListPolicyTagsCommand,
   ListPolicyVersionsCommand,
@@ -670,6 +674,30 @@ export async function createRole(
     }),
   );
   for (const arn of input.policyArns) await client.send(new AttachRolePolicyCommand({ RoleName: input.name, PolicyArn: arn }));
+  // Like the console: a role that EC2 can assume gets an instance profile of the same name.
+  if (trustsEc2(input.trustPolicy)) {
+    await client.send(new CreateInstanceProfileCommand({ InstanceProfileName: input.name }));
+    await client.send(new AddRoleToInstanceProfileCommand({ InstanceProfileName: input.name, RoleName: input.name }));
+  }
+}
+
+function trustsEc2(policy: unknown): boolean {
+  const statements = (policy as { Statement?: unknown })?.Statement;
+  const list = Array.isArray(statements) ? statements : [statements];
+  return list.some((s) => {
+    const service = (s as { Principal?: { Service?: unknown } })?.Principal?.Service;
+    return (Array.isArray(service) ? service : [service]).includes("ec2.amazonaws.com");
+  });
+}
+
+/** Instance profiles, to attach a role to an EC2 instance. */
+export async function listInstanceProfiles(t: Target) {
+  const client = await iam(t);
+  const profiles = await all(async (Marker) => {
+    const r = await client.send(new ListInstanceProfilesCommand({ Marker }));
+    return { items: r.InstanceProfiles ?? [], marker: r.Marker, truncated: r.IsTruncated };
+  });
+  return profiles.map((p) => ({ name: p.InstanceProfileName!, arn: p.Arn!, roles: (p.Roles ?? []).map((r) => r.RoleName!) }));
 }
 
 export async function updateRole(t: Target, name: string, input: { description?: string; maxSessionDuration?: number }) {
@@ -694,6 +722,8 @@ export async function deleteRole(t: Target, name: string) {
   const { InstanceProfiles = [] } = await client.send(new ListInstanceProfilesForRoleCommand({ RoleName: name }));
   for (const profile of InstanceProfiles) {
     await client.send(new RemoveRoleFromInstanceProfileCommand({ RoleName: name, InstanceProfileName: profile.InstanceProfileName }));
+    // The console also deletes the instance profile it made with the role.
+    if (profile.InstanceProfileName === name) await client.send(new DeleteInstanceProfileCommand({ InstanceProfileName: name }));
   }
   await client.send(new DeleteRoleCommand({ RoleName: name }));
 }

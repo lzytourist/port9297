@@ -34,6 +34,17 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
     text: "Compute",
     items: [
       {
+        text: "EC2",
+        href: "/ec2",
+        pages: [
+          { text: "Dashboard", href: "/ec2" },
+          { text: "Instances", href: "/ec2/instances" },
+          { text: "AMIs", href: "/ec2/images" },
+          { text: "Security Groups", href: "/ec2/security-groups" },
+          { text: "Key Pairs", href: "/ec2/key-pairs" },
+        ],
+      },
+      {
         text: "Lambda",
         href: "/lambda",
         pages: [

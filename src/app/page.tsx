@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys",
+  "buckets" | "functions" | "tables" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances",
   number | null
 >;
 
@@ -36,6 +36,13 @@ const RESOURCES: {
     label: "Buckets",
     href: "/s3",
     hint: "Store files as objects.",
+  },
+  {
+    key: "instances",
+    service: "EC2",
+    label: "Instances",
+    href: "/ec2/instances",
+    hint: "Virtual servers you launch from an AMI.",
   },
   {
     key: "functions",

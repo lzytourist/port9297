@@ -4,6 +4,7 @@ import { ApplicationAutoScalingClient } from "@aws-sdk/client-application-auto-s
 import { CloudWatchClient } from "@aws-sdk/client-cloudwatch";
 import { CloudWatchLogsClient } from "@aws-sdk/client-cloudwatch-logs";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { EC2Client } from "@aws-sdk/client-ec2";
 import { EventBridgeClient } from "@aws-sdk/client-eventbridge";
 import { IAMClient } from "@aws-sdk/client-iam";
 import { KinesisClient } from "@aws-sdk/client-kinesis";
@@ -53,6 +54,7 @@ const factories = {
   kinesis: (c: BaseConfig) => new KinesisClient({ ...c, requestHandler: new NodeHttpHandler({ httpsAgent: c.requestHandler.httpsAgent }) }),
   kms: (c: BaseConfig) => new KMSClient(c),
   cloudwatch: (c: BaseConfig) => new CloudWatchClient(c),
+  ec2: (c: BaseConfig) => new EC2Client(c),
 };
 
 export type ServiceId = keyof typeof factories;
@@ -77,6 +79,7 @@ const recordedServiceName: Record<ServiceId, string> = {
   kinesis: "kinesis",
   kms: "kms",
   cloudwatch: "cloudwatch",
+  ec2: "ec2",
 };
 
 interface Recordable {

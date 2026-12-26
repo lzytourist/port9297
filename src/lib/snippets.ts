@@ -38,6 +38,7 @@ export const SERVICE_NAMES: Record<string, { cli: string; jsPackage: string; jsC
   kinesis: { cli: "kinesis", jsPackage: "@aws-sdk/client-kinesis", jsClient: "KinesisClient", boto3: "kinesis" },
   kms: { cli: "kms", jsPackage: "@aws-sdk/client-kms", jsClient: "KMSClient", boto3: "kms" },
   cloudwatch: { cli: "cloudwatch", jsPackage: "@aws-sdk/client-cloudwatch", jsClient: "CloudWatchClient", boto3: "cloudwatch" },
+  ec2: { cli: "ec2", jsPackage: "@aws-sdk/client-ec2", jsClient: "EC2Client", boto3: "ec2" },
 };
 
 /**
