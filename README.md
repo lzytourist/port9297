@@ -10,7 +10,7 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 
 ## Highlights
 
-- **13 Curated Service Consoles** — Create, browse, test, and manage resources through familiar list views, detail tabs, and creation wizards.
+- **15 Curated Service Consoles** — Create, browse, test, and manage resources through familiar list views, detail tabs, and creation wizards.
 - **Live API Call Log & Code Generator** — Every action in the UI records the underlying SDK calls in a bottom/side split panel and generates ready-to-run **AWS CLI**, **JavaScript (AWS SDK v3)**, and **Python (`boto3`)** snippets alongside redacted request/response JSON.
 - **Built-in Emulator Manager** — Automatically discovers running `aws-emulator` instances in `~/.aws/emulator/<port>/`, lets you switch between isolated instances in one click, or starts and stops managed instances (`--telemetry off`) directly from the browser.
 - **Zero Browser Credential Exposure** — `aws-emulator` regenerates a self-signed CA (`ca.pem`) and SigV4 keys on every run. Port9297 keeps certificates and keys strictly on the local Next.js server (`127.0.0.1`) and never sends them to the browser.
@@ -19,12 +19,33 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 
 ---
 
+## Screenshots
+
+![CloudWatch dashboard with metric, text, pie and alarm status widgets](docs/screenshots/cloudwatch-dashboard.png)
+
+| | |
+|---|---|
+| ![Console home with the connected emulator and resource counts](docs/screenshots/home.png) | ![Every action's SDK call, with ready-to-run AWS CLI, JavaScript and Python code](docs/screenshots/api-call-log.png) |
+| **Console home** — the connected emulator and what's in it | **API calls panel** — every SDK call, with CLI, JavaScript and Python code |
+| ![All metrics with graphed metrics and a math expression](docs/screenshots/cloudwatch-metrics.png) | ![A metric alarm in ALARM with its threshold line](docs/screenshots/cloudwatch-alarm.png) |
+| **CloudWatch metrics** — browse, graph and add math expressions | **CloudWatch alarm** — alarms really evaluate in the emulator |
+| ![The create alarm wizard](docs/screenshots/cloudwatch-alarm-wizard.png) | ![DynamoDB Explore items with scan results](docs/screenshots/dynamodb-items.png) |
+| **Alarm wizard** — the console's four steps | **DynamoDB** — scan, query and edit items |
+| ![EC2 instances list](docs/screenshots/ec2-instances.png) | ![Lambda function page with the code editor](docs/screenshots/lambda-function.png) |
+| **EC2** — launch and manage instances | **Lambda** — edit code, test and configure functions |
+
+![The same dashboard in dark mode](docs/screenshots/dark-mode.png)
+
+---
+
 ## Supported Services
 
 | Category | Service | What You Can Do |
 |---|---|---|
 | **Storage** | **S3** | Create/delete buckets, browse objects and folder prefixes, upload/download/copy/delete objects, inspect object properties and versions |
-| **Compute** | **Lambda** | Manage functions and layers, author/edit code or upload ZIP packages, configure runtime/env/settings, run test invocations with saved events, manage versions |
+| **Compute** | **EC2** | Launch, start, stop, reboot, and terminate instances; manage AMIs, security groups and their rules, and key pairs |
+| | **Lambda** | Manage functions and layers, author/edit code or upload ZIP packages, configure runtime/env/settings, run test invocations with saved events, manage versions |
+| **Networking & Content Delivery** | **VPC** | Create VPCs (with the "VPC and more" option), subnets, route tables, internet and NAT gateways, and Elastic IPs |
 | **Database** | **DynamoDB** | Create/configure tables, scan & query items, create/edit/delete items, run PartiQL queries, manage backups, and run S3 imports/exports |
 | **Security, Identity & Compliance** | **IAM** | Manage user groups, users, access keys/credentials, roles, and policies *(with clear notices that the emulator does not enforce IAM policies)* |
 | | **KMS** | Browse AWS managed keys, create and manage customer managed keys, aliases, key rotation, and policies |
@@ -34,7 +55,8 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 | | **SNS** | Create topics, manage subscriptions, and publish messages |
 | | **SQS** | Create standard/FIFO queues, configure dead-letter queues, send, poll, and purge messages |
 | | **EventBridge** | Manage event buses, rules, targets, event archives, and replays |
-| **Management & Governance** | **CloudWatch Logs** | Browse log groups, log streams, and events; run Logs Insights queries and stream events with Live Tail |
+| **Management & Governance** | **CloudWatch** | Browse and graph metrics (math, Metrics Insights queries, anomaly detection bands); create metric, composite, and log alarms that really change state; mute rules; dashboards with drag-and-resize widgets; metric streams; Contributor Insights rules |
+| | **CloudWatch Logs** | Browse log groups, log streams, and events; run Logs Insights queries and stream events with Live Tail |
 | | **SSM Parameter Store** | Create, filter, inspect, update, and delete `String`, `StringList`, and `SecureString` parameters |
 
 ---
