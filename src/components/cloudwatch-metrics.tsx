@@ -279,7 +279,7 @@ export function GraphedMetrics({ rows, onChange, series, onQuery, single }: { ro
           {
             id: "id",
             header: "Id",
-            width: 90,
+            width: 120,
             cell: (r) => <Input value={r.id} ariaLabel="Id" onChange={({ detail }) => renameId(rows, onChange, r.id, detail.value)} invalid={!/^[a-z][a-zA-Z0-9_]*$/.test(r.id)} />,
           },
           { id: "label", header: "Label", minWidth: 140, cell: (r) => <Input value={r.label} placeholder={r.kind === "metric" ? r.metricName : r.id} ariaLabel="Label" onChange={({ detail }) => set(rows.indexOf(r), { label: detail.value })} /> },

@@ -6,6 +6,7 @@ import Alert from "@cloudscape-design/components/alert";
 import Box from "@cloudscape-design/components/box";
 import Button from "@cloudscape-design/components/button";
 import ButtonDropdown from "@cloudscape-design/components/button-dropdown";
+import Container from "@cloudscape-design/components/container";
 import FormField from "@cloudscape-design/components/form-field";
 import Header from "@cloudscape-design/components/header";
 import Input from "@cloudscape-design/components/input";
@@ -125,7 +126,7 @@ function Dashboard({ name, initial, openAdd }: { name: string; initial: Dashboar
     setWidgets(settleLayout(body.widgets.map((w, i) => (i === index ? ({ ...w, ...cur } as Widget) : w)), index));
   };
 
-  const ctx = (w: Widget, extraHeight = 0) => ({ range, tz, periodOverride: body.periodOverride, refresh: auto, height: w.height * ROW_PX - 52 + extraHeight });
+  const ctx = (w: Widget, extraHeight = 0) => ({ range, tz, periodOverride: body.periodOverride, refresh: auto, height: w.height * ROW_PX - (w.type === "text" ? 22 : 52) + extraHeight });
   const rows = Math.max(8, ...body.widgets.map((w, i) => (drag?.index === i ? drag.cur.y + drag.cur.height : w.y + w.height))) + 2;
 
   return (
@@ -211,20 +212,8 @@ function Dashboard({ name, initial, openAdd }: { name: string; initial: Dashboar
                   opacity: drag?.index === i ? 0.85 : 1,
                 }}
               >
-                <div
-                  style={{
-                    height: "100%",
-                    boxSizing: "border-box",
-                    border: plain ? "1px dashed transparent" : "1px solid var(--color-border-container-top-mmqcww, #c6c6cd)",
-                    borderRadius: 12,
-                    background: plain ? "transparent" : "var(--color-background-container-content-6u8rvp, #fff)",
-                    display: "flex",
-                    flexDirection: "column",
-                    position: "relative",
-                    overflow: "hidden",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: 4, padding: "4px 8px 0 12px" }}>
+                <WidgetFrame plain={plain}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 4, padding: "4px 8px 0 12px", ...(w.type === "text" ? { position: "absolute", top: 0, left: 0, right: 0, zIndex: 1 } : {}) }}>
                     <div onPointerDown={(e) => onPointerDown(e, i, "move")} style={{ flex: 1, minWidth: 0, cursor: "move", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 700 }} title="Drag to move">
                       <Box variant="span" fontWeight="bold">
                         {widgetTitle(w) || "\u00a0"}
@@ -250,7 +239,7 @@ function Dashboard({ name, initial, openAdd }: { name: string; initial: Dashboar
                       }}
                     />
                   </div>
-                  <div key={refreshKey} style={{ flex: 1, minHeight: 0, overflow: "auto", padding: "4px 12px 12px" }}>
+                  <div key={refreshKey} style={{ flex: 1, minHeight: 0, overflow: "auto", padding: w.type === "text" ? "6px 36px 8px 12px" : "4px 12px 12px" }}>
                     <WidgetContent w={{ ...w, ...b } as Widget} ctx={ctx({ ...w, ...b } as Widget)} />
                   </div>
                   <div
@@ -259,7 +248,7 @@ function Dashboard({ name, initial, openAdd }: { name: string; initial: Dashboar
                     title="Drag to resize"
                     style={{ position: "absolute", right: 0, bottom: 0, width: 16, height: 16, cursor: "nwse-resize", background: "linear-gradient(135deg, transparent 50%, #8d99a8 50%, #8d99a8 60%, transparent 60%, transparent 70%, #8d99a8 70%, #8d99a8 80%, transparent 80%)" }}
                   />
-                </div>
+                </WidgetFrame>
               </div>
             );
           })}
@@ -350,6 +339,17 @@ function Dashboard({ name, initial, openAdd }: { name: string; initial: Dashboar
         </Box>
       </ConfirmModal>
     </SpaceBetween>
+  );
+}
+
+/** A widget's box: a Cloudscape container (so it follows light and dark mode), or nothing for transparent text. */
+function WidgetFrame({ plain, children }: { plain: boolean; children: React.ReactNode }) {
+  const inner = <div style={{ height: "100%", display: "flex", flexDirection: "column", position: "relative", overflow: "hidden" }}>{children}</div>;
+  if (plain) return <div style={{ height: "100%" }}>{inner}</div>;
+  return (
+    <Container fitHeight disableContentPaddings>
+      {inner}
+    </Container>
   );
 }
 

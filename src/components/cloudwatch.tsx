@@ -214,7 +214,12 @@ const compact = (y: number) => {
 /** The label a series shows in the legend: the row's label, else what CloudWatch returned. */
 function seriesTitle(s: Series, rows: GraphRow[]): string {
   const row = rows.find((r) => r.id === s.rowId);
-  const base = row?.label || s.label || s.rowId;
+  let base = row?.label || s.label || s.rowId;
+  // Metrics with the same name (different dimensions) get their dimension values, like "Requests home".
+  if (row?.kind === "metric" && !row.label && row.dimensions.length && (!s.label || s.label === row.metricName)) {
+    const same = rows.filter((r) => r.kind === "metric" && !r.label && r.metricName === row.metricName);
+    if (same.length > 1) base = `${row.metricName} ${row.dimensions.map((d) => d.value).join(" ")}`;
+  }
   return s.band ? `${base} (${s.band === "upper" ? "upper band" : "lower band"})` : base;
 }
 
@@ -283,7 +288,7 @@ export function GraphView({ graph, series, range, tz, height = 260, loading, err
   }
   if (graph.view === "pie") {
     const data = visible.filter((s) => !s.band && lastValue(s) !== undefined).map((s) => ({ title: seriesTitle(s, rows), value: Math.max(0, lastValue(s)!) }));
-    return <PieChart {...common} data={data} variant="donut" hideTitles={false} size="medium" />;
+    return <PieChart {...common} data={data} variant="donut" hideDescriptions size={height < 300 ? "small" : height < 440 ? "medium" : "large"} />;
   }
   const xDomain = [start, end] as [Date, Date];
   if (graph.view === "stacked") {
@@ -317,7 +322,7 @@ function Gauge({ title, value, min, max }: { title: string; value?: number; min:
   return (
     <Box textAlign="center">
       <svg viewBox="0 0 120 70" width="100%" style={{ maxWidth: 220 }} role="img" aria-label={`${title}: ${value ?? "no data"}`}>
-        <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="var(--color-border-divider-default-cx07f2, #d1d5db)" strokeWidth="10" />
+        <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="#8d99a8" strokeOpacity="0.35" strokeWidth="10" />
         {value !== undefined && <path d={`M10 60 A50 50 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}`} fill="none" stroke="#0972d3" strokeWidth="10" />}
         <text x="60" y="58" textAnchor="middle" fontSize="16" fill="currentColor">
           {value === undefined ? "-" : compact(value)}
