@@ -39,7 +39,7 @@ export const detailsHref = (name: string, tab?: string) => `${groupHref(name)}${
 
 export function groupCrumbs(name?: string, page?: { text: string; href: string }) {
   return [
-    { text: "CloudWatch", href: "/logs/groups" },
+    { text: "CloudWatch", href: "/cloudwatch" },
     { text: "Log groups", href: "/logs/groups" },
     ...(name ? [{ text: name, href: groupHref(name) }] : []),
     ...(page ? [page] : []),

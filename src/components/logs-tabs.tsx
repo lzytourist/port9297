@@ -391,8 +391,19 @@ const RANGES = [
 
 export function ContributorInsightsTab({ group }: TabProps) {
   const router = useRouter();
+  return (
+    <InsightRulesView
+      path={groupPath(group.name, "insightRules")}
+      description="Contributor Insights rules find the top contributors in this log group's events, such as the IP addresses with the most requests."
+      onCreate={() => router.push(groupPageHref("contributor-insights", group.name))}
+    />
+  );
+}
+
+/** Contributor Insights rules (with Enable, Disable, Delete and the selected rule's report). */
+export function InsightRulesView({ path, description, onCreate, showGroups = false, variant }: { path: string; description: string; onCreate: () => void; showGroups?: boolean; variant?: "full-page" }) {
   const run = useAction();
-  const { data, isLoading, mutate } = useApi<{ rules: InsightRule[] }>(groupPath(group.name, "insightRules"));
+  const { data, isLoading, mutate } = useApi<{ rules: InsightRule[] }>(path);
   const [selected, setSelected] = useState<InsightRule[]>([]);
   const [deleting, setDeleting] = useState(false);
   const change = async (action: "enable" | "disable") => {
@@ -410,10 +421,12 @@ export function ContributorInsightsTab({ group }: TabProps) {
         selectionType="single"
         selectedItems={selected}
         onSelectionChange={({ detail }) => setSelected(detail.selectedItems)}
+        variant={variant}
         header={
           <Header
+            variant={variant ? "awsui-h1-sticky" : undefined}
             counter={`(${data?.rules.length ?? 0})`}
-            description="Contributor Insights rules find the top contributors in this log group's events, such as the IP addresses with the most requests."
+            description={description}
             actions={
               <SpaceBetween direction="horizontal" size="xs">
                 <Button disabled={!selected.length} onClick={() => setDeleting(true)}>
@@ -429,7 +442,7 @@ export function ContributorInsightsTab({ group }: TabProps) {
                 >
                   Actions
                 </ButtonDropdown>
-                <Button variant="primary" onClick={() => router.push(groupPageHref("contributor-insights", group.name))}>
+                <Button variant="primary" onClick={onCreate}>
                   Create rule
                 </Button>
               </SpaceBetween>
@@ -441,6 +454,7 @@ export function ContributorInsightsTab({ group }: TabProps) {
         columnDefinitions={[
           { id: "name", header: "Rule name", cell: (r) => r.name },
           { id: "state", header: "State", cell: (r) => (r.state === "ENABLED" ? <StatusIndicator type="success">Enabled</StatusIndicator> : <StatusIndicator type="stopped">Disabled</StatusIndicator>) },
+          ...(showGroups ? [{ id: "groups", header: "Log groups", cell: (r: InsightRule) => r.groups.join(", ") || "-" }] : []),
           { id: "keys", header: "Contribution keys", cell: (r) => (JSON.parse(r.definition || "{}").Contribution?.Keys ?? []).join(", ") || "-" },
         ]}
         empty={empty("No rules")}

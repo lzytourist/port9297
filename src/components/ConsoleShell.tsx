@@ -143,12 +143,18 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
     text: "Management and governance",
     items: [
       {
-        text: "CloudWatch Logs",
-        href: "/logs",
+        text: "CloudWatch",
+        href: "/cloudwatch",
         pages: [
+          { text: "Dashboards", href: "/cloudwatch/dashboards" },
+          { text: "All alarms", href: "/cloudwatch/alarms" },
+          { text: "Mute rules", href: "/cloudwatch/alarms/mute-rules" },
           { text: "Log groups", href: "/logs/groups" },
           { text: "Logs Insights", href: "/logs/insights" },
           { text: "Live Tail", href: "/logs/live-tail" },
+          { text: "Contributor Insights", href: "/logs/contributor-insights" },
+          { text: "All metrics", href: "/cloudwatch/metrics" },
+          { text: "Metric streams", href: "/cloudwatch/metrics/streams" },
         ],
       },
       { text: "Systems Manager Parameter Store", href: "/ssm" },

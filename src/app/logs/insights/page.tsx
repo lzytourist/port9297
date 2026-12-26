@@ -53,7 +53,7 @@ export default function InsightsPage() {
 
 function Insights() {
   useBreadcrumbs([
-    { text: "CloudWatch", href: "/logs/groups" },
+    { text: "CloudWatch", href: "/cloudwatch" },
     { text: "Logs Insights", href: "/logs/insights" },
   ]);
   const params = useSearchParams();

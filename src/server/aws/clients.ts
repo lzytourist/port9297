@@ -3,6 +3,7 @@ import https from "node:https";
 import { ApplicationAutoScalingClient } from "@aws-sdk/client-application-auto-scaling";
 import { CloudWatchClient } from "@aws-sdk/client-cloudwatch";
 import { CloudWatchLogsClient } from "@aws-sdk/client-cloudwatch-logs";
+import { FirehoseClient } from "@aws-sdk/client-firehose";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { EC2Client } from "@aws-sdk/client-ec2";
 import { EventBridgeClient } from "@aws-sdk/client-eventbridge";
@@ -55,6 +56,7 @@ const factories = {
   kms: (c: BaseConfig) => new KMSClient(c),
   cloudwatch: (c: BaseConfig) => new CloudWatchClient(c),
   ec2: (c: BaseConfig) => new EC2Client(c),
+  firehose: (c: BaseConfig) => new FirehoseClient(c),
 };
 
 export type ServiceId = keyof typeof factories;
@@ -80,6 +82,7 @@ const recordedServiceName: Record<ServiceId, string> = {
   kms: "kms",
   cloudwatch: "cloudwatch",
   ec2: "ec2",
+  firehose: "firehose",
 };
 
 interface Recordable {

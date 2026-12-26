@@ -52,7 +52,7 @@ function Highlighted({ text, terms }: { text: string; terms: string[] }) {
 
 function LiveTail() {
   useBreadcrumbs([
-    { text: "CloudWatch", href: "/logs/groups" },
+    { text: "CloudWatch", href: "/cloudwatch" },
     { text: "Live Tail", href: "/logs/live-tail" },
   ]);
   const params = useSearchParams();

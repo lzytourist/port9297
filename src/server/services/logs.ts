@@ -533,7 +533,8 @@ export async function listAnomalies(t: Target, detectorArn: string): Promise<Ano
 
 // ---------- Contributor Insights (CloudWatch rules over log groups) ----------
 
-export async function listInsightRules(t: Target, group: string): Promise<InsightRule[]> {
+/** Contributor Insights rules over log groups: all of them, or those that read `group`. */
+export async function listInsightRules(t: Target, group?: string): Promise<InsightRule[]> {
   const cw = await getClient("cloudwatch", t.port, t.region);
   const rules = [];
   let NextToken: string | undefined;
@@ -552,7 +553,7 @@ export async function listInsightRules(t: Target, group: string): Promise<Insigh
       }
       return { name: r.Name!, state: r.State ?? "ENABLED", definition: r.Definition ?? "", groups };
     })
-    .filter((r) => r.groups.includes(group));
+    .filter((r) => !group || r.groups.includes(group));
 }
 
 export async function putInsightRule(t: Target, name: string, definition: string) {
