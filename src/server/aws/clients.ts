@@ -1,6 +1,7 @@
 import "server-only";
 import https from "node:https";
 import { ApplicationAutoScalingClient } from "@aws-sdk/client-application-auto-scaling";
+import { CloudFormationClient } from "@aws-sdk/client-cloudformation";
 import { CloudWatchClient } from "@aws-sdk/client-cloudwatch";
 import { CloudWatchLogsClient } from "@aws-sdk/client-cloudwatch-logs";
 import { FirehoseClient } from "@aws-sdk/client-firehose";
@@ -61,6 +62,7 @@ const factories = {
   firehose: (c: BaseConfig) => new FirehoseClient(c),
   rds: (c: BaseConfig) => new RDSClient(c),
   rdsData: (c: BaseConfig) => new RDSDataClient(c),
+  cloudformation: (c: BaseConfig) => new CloudFormationClient(c),
 };
 
 export type ServiceId = keyof typeof factories;
@@ -89,6 +91,7 @@ const recordedServiceName: Record<ServiceId, string> = {
   firehose: "firehose",
   rds: "rds",
   rdsData: "rds-data",
+  cloudformation: "cloudformation",
 };
 
 interface Recordable {

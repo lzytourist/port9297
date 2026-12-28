@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import {
+  cfnStatusIndicator,
+  cfnTagsError,
+  changeSetNameError,
+  consoleHrefForResource,
+  driftIndicator,
+  isCfnInProgress,
+  normalizeTemplateUrl,
+  pollCfn,
+  SAMPLE_TEMPLATES,
+  stackNameError,
+  stackNameFromId,
+  stackPolicyError,
+  templateInputError,
+} from "@/lib/cloudformation";
+
+describe("consoleHrefForResource", () => {
+  it("links CloudFormation physical resource IDs directly to Port9297 consoles", () => {
+    expect(consoleHrefForResource("AWS::S3::Bucket", "my-bucket")).toBe("/s3/buckets/my-bucket");
+    expect(consoleHrefForResource("AWS::Lambda::Function", "hello-fn")).toBe("/lambda/functions/hello-fn");
+    expect(consoleHrefForResource("AWS::Lambda::Function", "arn:aws:lambda:us-east-1:000000000000:function:hello-fn")).toBe(
+      "/lambda/functions/hello-fn",
+    );
+    expect(consoleHrefForResource("AWS::DynamoDB::Table", "Orders")).toBe("/dynamodb/tables/Orders");
+    expect(consoleHrefForResource("AWS::SQS::Queue", "https://127.0.0.1:9297/000000000000/jobs-q")).toBe("/sqs/queues/jobs-q");
+    expect(consoleHrefForResource("AWS::SQS::Queue", "arn:aws:sqs:us-east-1:000000000000:jobs-q")).toBe("/sqs/queues/jobs-q");
+    expect(consoleHrefForResource("AWS::SNS::Topic", "arn:aws:sns:us-east-1:000000000000:alerts")).toBe("/sns/topics/alerts");
+    expect(consoleHrefForResource("AWS::IAM::Role", "app-role")).toBe("/iam/roles/details/app-role");
+    expect(consoleHrefForResource("AWS::IAM::ManagedPolicy", "arn:aws:iam::000000000000:policy/p1")).toBe(
+      "/iam/policies/details?arn=arn%3Aaws%3Aiam%3A%3A000000000000%3Apolicy%2Fp1",
+    );
+    expect(consoleHrefForResource("AWS::KMS::Key", "1234-abcd")).toBe("/kms/key?id=1234-abcd");
+    expect(consoleHrefForResource("AWS::SecretsManager::Secret", "arn:aws:secretsmanager:us-east-1:000000000000:secret:db")).toContain(
+      "/secretsmanager/secret?name=",
+    );
+    expect(consoleHrefForResource("AWS::SSM::Parameter", "/app/env")).toBe("/ssm/parameter?name=%2Fapp%2Fenv");
+    expect(consoleHrefForResource("AWS::StepFunctions::StateMachine", "arn:aws:states:us-east-1:000000000000:stateMachine:sm")).toContain(
+      "/stepfunctions/state-machine?arn=",
+    );
+    expect(consoleHrefForResource("AWS::ApiGatewayV2::Api", "abc123")).toBe("/apigateway/api?id=abc123");
+    expect(consoleHrefForResource("AWS::Logs::LogGroup", "/aws/lambda/fn")).toBe("/logs/groups/details?name=%2Faws%2Flambda%2Ffn");
+    expect(consoleHrefForResource("AWS::CloudWatch::Alarm", "high-cpu")).toBe("/cloudwatch/alarms/alarm?name=high-cpu");
+    expect(consoleHrefForResource("AWS::EC2::Instance", "i-1234")).toBe("/ec2/instances/instance?id=i-1234");
+    expect(consoleHrefForResource("AWS::EC2::SecurityGroup", "sg-1234")).toBe("/ec2/security-groups/group?id=sg-1234");
+    expect(consoleHrefForResource("AWS::EC2::VPC", "vpc-1234")).toBe("/vpc/vpcs/vpc?id=vpc-1234");
+    expect(consoleHrefForResource("AWS::EC2::Subnet", "subnet-1234")).toBe("/vpc/subnets/subnet?id=subnet-1234");
+    expect(consoleHrefForResource("AWS::EC2::RouteTable", "rtb-1234")).toBe("/vpc/route-tables/route-table?id=rtb-1234");
+    expect(consoleHrefForResource("AWS::RDS::DBCluster", "aurora-1")).toBe("/rds/databases/cluster?id=aurora-1");
+    expect(consoleHrefForResource("AWS::RDS::DBInstance", "db-1")).toBe("/rds/databases/instance?id=db-1");
+    expect(consoleHrefForResource("AWS::RDS::DBParameterGroup", "pg-1")).toBe("/rds/parameter-groups/group?kind=instance&name=pg-1");
+    expect(consoleHrefForResource("AWS::CloudFormation::Stack", "arn:aws:cloudformation:us-east-1:000000000000:stack/child/uuid")).toContain(
+      "/cloudformation/stack?id=",
+    );
+    expect(consoleHrefForResource("AWS::Unknown::Thing", "x")).toBeNull();
+    expect(consoleHrefForResource("AWS::S3::Bucket", undefined)).toBeNull();
+  });
+});
+
+describe("status, drift, and stack name parsing", () => {
+  it("maps CloudFormation statuses and polling intervals", () => {
+    expect(cfnStatusIndicator("CREATE_COMPLETE").type).toBe("success");
+    expect(cfnStatusIndicator("DELETE_COMPLETE").type).toBe("stopped");
+    expect(cfnStatusIndicator("ROLLBACK_COMPLETE").type).toBe("warning");
+    expect(cfnStatusIndicator("CREATE_FAILED").type).toBe("error");
+    expect(cfnStatusIndicator("UPDATE_IN_PROGRESS").type).toBe("in-progress");
+    expect(isCfnInProgress("CREATE_IN_PROGRESS")).toBe(true);
+    expect(isCfnInProgress("CREATE_PENDING")).toBe(true);
+    expect(isCfnInProgress("CREATE_COMPLETE")).toBe(false);
+    expect(pollCfn(["CREATE_COMPLETE", "UPDATE_COMPLETE"])).toBe(0);
+    expect(pollCfn(["CREATE_COMPLETE", "DELETE_IN_PROGRESS"])).toBe(2000);
+  });
+
+  it("maps drift statuses and extracts stack names from ARNs", () => {
+    expect(driftIndicator("IN_SYNC").type).toBe("success");
+    expect(driftIndicator("DRIFTED").type).toBe("warning");
+    expect(driftIndicator("MODIFIED").type).toBe("warning");
+    expect(driftIndicator("DELETED").type).toBe("error");
+    expect(driftIndicator("NOT_CHECKED").type).toBe("stopped");
+    expect(stackNameFromId("arn:aws:cloudformation:us-east-1:000000000000:stack/demo-stack/uuid-123")).toBe("demo-stack");
+    expect(stackNameFromId("demo-stack")).toBe("demo-stack");
+  });
+});
+
+describe("CloudFormation validators and starter templates", () => {
+  it("validates stack names and change set names", () => {
+    expect(stackNameError("demo-stack-1")).toBeNull();
+    expect(stackNameError("")).toMatch(/Enter/);
+    expect(stackNameError("1bad")).toMatch(/alphabetic/);
+    expect(stackNameError("bad_name")).toMatch(/letters, digits, and hyphens/);
+    expect(changeSetNameError("update-1")).toBeNull();
+  });
+
+  it("normalizes s3:// URLs and validates template inputs", () => {
+    expect(normalizeTemplateUrl("s3://my-bucket/dir/app.yaml")).toBe("https://my-bucket.s3.amazonaws.com/dir/app.yaml");
+    expect(templateInputError({ source: "s3", templateBody: "", templateUrl: "s3://b/k.yaml" })).toBeNull();
+    expect(templateInputError({ source: "s3", templateBody: "", templateUrl: "http://example.com/a.yaml" })).toMatch(/https/);
+    expect(templateInputError({ source: "inline", templateBody: "", templateUrl: "" })).toMatch(/Provide/);
+    expect(templateInputError({ source: "inline", templateBody: "Resources: {}", templateUrl: "" })).toBeNull();
+  });
+
+  it("validates stack policies, tags, and built-in sample templates", () => {
+    expect(stackPolicyError("")).toBeNull();
+    expect(stackPolicyError('{"Statement":[]}')).toBeNull();
+    expect(stackPolicyError("{}")).toMatch(/Statement/);
+    expect(stackPolicyError("not json")).toMatch(/valid JSON/);
+
+    expect(cfnTagsError([{ key: "Env", value: "Dev" }])).toBeNull();
+    expect(cfnTagsError([{ key: "aws:cfn", value: "1" }])).toMatch(/aws:/);
+    expect(cfnTagsError([{ key: "k", value: "1" }, { key: "k", value: "2" }])).toMatch(/Duplicate/);
+
+    expect(SAMPLE_TEMPLATES.length).toBeGreaterThanOrEqual(4);
+    for (const sample of SAMPLE_TEMPLATES) {
+      expect(sample.body).toContain("AWSTemplateFormatVersion");
+      expect(sample.body).toContain("Resources:");
+    }
+  });
+});

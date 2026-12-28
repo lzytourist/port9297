@@ -101,6 +101,17 @@ describe("cliCommand", () => {
     expect(jsSnippet("rds-data", "ExecuteStatement", { sql: "SELECT 1" })).toContain('from "@aws-sdk/client-rds-data"');
     expect(pythonSnippet("rds-data", "ExecuteStatement", { sql: "SELECT 1" })).toContain('boto3.client("rds-data")');
   });
+
+  it("handles CloudFormation commands", () => {
+    expect(
+      cliCommand("cloudformation", "CreateStack", {
+        StackName: "demo",
+        Capabilities: ["CAPABILITY_IAM"],
+      }),
+    ).toBe(`aws cloudformation create-stack --stack-name demo --capabilities '["CAPABILITY_IAM"]'`);
+    expect(jsSnippet("cloudformation", "CreateStack", { StackName: "demo" })).toContain('from "@aws-sdk/client-cloudformation"');
+    expect(pythonSnippet("cloudformation", "CreateStack", { StackName: "demo" })).toContain('boto3.client("cloudformation")');
+  });
 });
 
 describe("SDK snippets", () => {

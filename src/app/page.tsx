@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "dbInstances" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances",
+  "buckets" | "functions" | "tables" | "dbInstances" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "stacks",
   number | null
 >;
 
@@ -127,6 +127,13 @@ const RESOURCES: {
     label: "Rules on the default bus",
     href: "/events/rules",
     hint: "Route events to targets, or run on a schedule.",
+  },
+  {
+    key: "stacks",
+    service: "CloudFormation",
+    label: "Stacks",
+    href: "/cloudformation",
+    hint: "Provision resources from templates.",
   },
   {
     key: "logGroups",

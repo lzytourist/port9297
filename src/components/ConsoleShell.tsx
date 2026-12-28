@@ -156,6 +156,14 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
     text: "Management and governance",
     items: [
       {
+        text: "CloudFormation",
+        href: "/cloudformation",
+        pages: [
+          { text: "Stacks", href: "/cloudformation" },
+          { text: "Exports", href: "/cloudformation/exports" },
+        ],
+      },
+      {
         text: "CloudWatch",
         href: "/cloudwatch",
         pages: [
