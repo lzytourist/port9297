@@ -76,6 +76,19 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
     text: "Database",
     items: [
       {
+        text: "Aurora and RDS",
+        href: "/rds",
+        pages: [
+          { text: "Dashboard", href: "/rds" },
+          { text: "Databases", href: "/rds/databases" },
+          { text: "Query Editor", href: "/rds/query-editor" },
+          { text: "Snapshots", href: "/rds/snapshots" },
+          { text: "Subnet groups", href: "/rds/subnet-groups" },
+          { text: "Parameter groups", href: "/rds/parameter-groups" },
+          { text: "Events", href: "/rds/events" },
+        ],
+      },
+      {
         text: "DynamoDB",
         href: "/dynamodb",
         pages: [

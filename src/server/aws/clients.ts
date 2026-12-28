@@ -11,6 +11,8 @@ import { IAMClient } from "@aws-sdk/client-iam";
 import { KinesisClient } from "@aws-sdk/client-kinesis";
 import { KMSClient } from "@aws-sdk/client-kms";
 import { LambdaClient } from "@aws-sdk/client-lambda";
+import { RDSClient } from "@aws-sdk/client-rds";
+import { RDSDataClient } from "@aws-sdk/client-rds-data";
 import { S3Client } from "@aws-sdk/client-s3";
 import { SchemasClient } from "@aws-sdk/client-schemas";
 import { SecretsManagerClient } from "@aws-sdk/client-secrets-manager";
@@ -57,6 +59,8 @@ const factories = {
   cloudwatch: (c: BaseConfig) => new CloudWatchClient(c),
   ec2: (c: BaseConfig) => new EC2Client(c),
   firehose: (c: BaseConfig) => new FirehoseClient(c),
+  rds: (c: BaseConfig) => new RDSClient(c),
+  rdsData: (c: BaseConfig) => new RDSDataClient(c),
 };
 
 export type ServiceId = keyof typeof factories;
@@ -83,6 +87,8 @@ const recordedServiceName: Record<ServiceId, string> = {
   cloudwatch: "cloudwatch",
   ec2: "ec2",
   firehose: "firehose",
+  rds: "rds",
+  rdsData: "rds-data",
 };
 
 interface Recordable {

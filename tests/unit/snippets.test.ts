@@ -80,6 +80,27 @@ describe("cliCommand", () => {
       "aws logs get-log-events --no-start-from-head",
     );
   });
+  it("handles RDS and RDS Data API commands", () => {
+    expect(
+      cliCommand("rds", "CreateDBInstance", {
+        DBInstanceIdentifier: "mydb",
+        Engine: "postgres",
+        MultiAZ: false,
+      }),
+    ).toBe("aws rds create-db-instance --db-instance-identifier mydb --engine postgres --no-multi-az");
+    expect(
+      cliCommand("rds-data", "ExecuteStatement", {
+        resourceArn: "arn:aws:rds:us-east-1:000000000000:cluster:c1",
+        secretArn: "arn:aws:secretsmanager:us-east-1:000000000000:secret:s1",
+        sql: "SELECT 1",
+        includeResultMetadata: true,
+      }),
+    ).toBe(
+      "aws rds-data execute-statement --resource-arn arn:aws:rds:us-east-1:000000000000:cluster:c1 --secret-arn arn:aws:secretsmanager:us-east-1:000000000000:secret:s1 --sql 'SELECT 1' --include-result-metadata",
+    );
+    expect(jsSnippet("rds-data", "ExecuteStatement", { sql: "SELECT 1" })).toContain('from "@aws-sdk/client-rds-data"');
+    expect(pythonSnippet("rds-data", "ExecuteStatement", { sql: "SELECT 1" })).toContain('boto3.client("rds-data")');
+  });
 });
 
 describe("SDK snippets", () => {
@@ -118,6 +139,7 @@ describe("sanitize", () => {
       sanitize({
         AccessKey: { AccessKeyId: "AKIA", SecretAccessKey: "shh" },
         Password: "pw",
+        MasterUserPassword: "super-secret-db-password",
         Body: new Uint8Array(3),
         $metadata: { httpStatusCode: 200 },
         When: new Date("2026-01-01T00:00:00Z"),
@@ -125,6 +147,7 @@ describe("sanitize", () => {
     ).toEqual({
       AccessKey: { AccessKeyId: "AKIA", SecretAccessKey: "********" },
       Password: "********",
+      MasterUserPassword: "********",
       Body: { __blob: true, bytes: 3 },
       When: "2026-01-01T00:00:00.000Z",
     });

@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances",
+  "buckets" | "functions" | "tables" | "dbInstances" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances",
   number | null
 >;
 
@@ -50,6 +50,13 @@ const RESOURCES: {
     label: "Functions",
     href: "/lambda",
     hint: "Run code without servers.",
+  },
+  {
+    key: "dbInstances",
+    service: "Aurora and RDS",
+    label: "DB instances",
+    href: "/rds/databases",
+    hint: "Managed relational databases.",
   },
   {
     key: "tables",

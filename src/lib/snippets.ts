@@ -40,6 +40,8 @@ export const SERVICE_NAMES: Record<string, { cli: string; jsPackage: string; jsC
   cloudwatch: { cli: "cloudwatch", jsPackage: "@aws-sdk/client-cloudwatch", jsClient: "CloudWatchClient", boto3: "cloudwatch" },
   firehose: { cli: "firehose", jsPackage: "@aws-sdk/client-firehose", jsClient: "FirehoseClient", boto3: "firehose" },
   ec2: { cli: "ec2", jsPackage: "@aws-sdk/client-ec2", jsClient: "EC2Client", boto3: "ec2" },
+  rds: { cli: "rds", jsPackage: "@aws-sdk/client-rds", jsClient: "RDSClient", boto3: "rds" },
+  "rds-data": { cli: "rds-data", jsPackage: "@aws-sdk/client-rds-data", jsClient: "RDSDataClient", boto3: "rds-data" },
 };
 
 /**
