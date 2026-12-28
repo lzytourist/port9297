@@ -42,6 +42,24 @@ describe("consoleHrefForResource", () => {
     expect(consoleHrefForResource("AWS::Logs::LogGroup", "/aws/lambda/fn")).toBe("/logs/groups/details?name=%2Faws%2Flambda%2Ffn");
     expect(consoleHrefForResource("AWS::CloudWatch::Alarm", "high-cpu")).toBe("/cloudwatch/alarms/alarm?name=high-cpu");
     expect(consoleHrefForResource("AWS::EC2::Instance", "i-1234")).toBe("/ec2/instances/instance?id=i-1234");
+    expect(consoleHrefForResource("AWS::EC2::LaunchTemplate", "lt-1234")).toBe("/ec2/launch-templates/template?id=lt-1234");
+    expect(
+      consoleHrefForResource(
+        "AWS::ElasticLoadBalancingV2::LoadBalancer",
+        "arn:aws:elasticloadbalancing:us-east-1:000000000000:loadbalancer/app/my-alb/1234",
+      ),
+    ).toBe(
+      "/ec2/load-balancers/load-balancer?arn=arn%3Aaws%3Aelasticloadbalancing%3Aus-east-1%3A000000000000%3Aloadbalancer%2Fapp%2Fmy-alb%2F1234",
+    );
+    expect(
+      consoleHrefForResource(
+        "AWS::ElasticLoadBalancingV2::TargetGroup",
+        "arn:aws:elasticloadbalancing:us-east-1:000000000000:targetgroup/my-tg/1234",
+      ),
+    ).toBe(
+      "/ec2/target-groups/target-group?arn=arn%3Aaws%3Aelasticloadbalancing%3Aus-east-1%3A000000000000%3Atargetgroup%2Fmy-tg%2F1234",
+    );
+    expect(consoleHrefForResource("AWS::AutoScaling::AutoScalingGroup", "web-asg")).toBe("/ec2/auto-scaling/group?name=web-asg");
     expect(consoleHrefForResource("AWS::EC2::SecurityGroup", "sg-1234")).toBe("/ec2/security-groups/group?id=sg-1234");
     expect(consoleHrefForResource("AWS::EC2::VPC", "vpc-1234")).toBe("/vpc/vpcs/vpc?id=vpc-1234");
     expect(consoleHrefForResource("AWS::EC2::Subnet", "subnet-1234")).toBe("/vpc/subnets/subnet?id=subnet-1234");

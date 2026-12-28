@@ -43,6 +43,8 @@ export const SERVICE_NAMES: Record<string, { cli: string; jsPackage: string; jsC
   rds: { cli: "rds", jsPackage: "@aws-sdk/client-rds", jsClient: "RDSClient", boto3: "rds" },
   "rds-data": { cli: "rds-data", jsPackage: "@aws-sdk/client-rds-data", jsClient: "RDSDataClient", boto3: "rds-data" },
   cloudformation: { cli: "cloudformation", jsPackage: "@aws-sdk/client-cloudformation", jsClient: "CloudFormationClient", boto3: "cloudformation" },
+  elbv2: { cli: "elbv2", jsPackage: "@aws-sdk/client-elastic-load-balancing-v2", jsClient: "ElasticLoadBalancingV2Client", boto3: "elbv2" },
+  autoscaling: { cli: "autoscaling", jsPackage: "@aws-sdk/client-auto-scaling", jsClient: "AutoScalingClient", boto3: "autoscaling" },
 };
 
 /**

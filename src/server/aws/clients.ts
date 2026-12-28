@@ -1,12 +1,14 @@
 import "server-only";
 import https from "node:https";
 import { ApplicationAutoScalingClient } from "@aws-sdk/client-application-auto-scaling";
+import { AutoScalingClient } from "@aws-sdk/client-auto-scaling";
 import { CloudFormationClient } from "@aws-sdk/client-cloudformation";
 import { CloudWatchClient } from "@aws-sdk/client-cloudwatch";
 import { CloudWatchLogsClient } from "@aws-sdk/client-cloudwatch-logs";
 import { FirehoseClient } from "@aws-sdk/client-firehose";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { EC2Client } from "@aws-sdk/client-ec2";
+import { ElasticLoadBalancingV2Client } from "@aws-sdk/client-elastic-load-balancing-v2";
 import { EventBridgeClient } from "@aws-sdk/client-eventbridge";
 import { IAMClient } from "@aws-sdk/client-iam";
 import { KinesisClient } from "@aws-sdk/client-kinesis";
@@ -63,6 +65,8 @@ const factories = {
   rds: (c: BaseConfig) => new RDSClient(c),
   rdsData: (c: BaseConfig) => new RDSDataClient(c),
   cloudformation: (c: BaseConfig) => new CloudFormationClient(c),
+  elbv2: (c: BaseConfig) => new ElasticLoadBalancingV2Client(c),
+  ec2Autoscaling: (c: BaseConfig) => new AutoScalingClient(c),
 };
 
 export type ServiceId = keyof typeof factories;
@@ -92,6 +96,8 @@ const recordedServiceName: Record<ServiceId, string> = {
   rds: "rds",
   rdsData: "rds-data",
   cloudformation: "cloudformation",
+  elbv2: "elbv2",
+  ec2Autoscaling: "autoscaling",
 };
 
 interface Recordable {

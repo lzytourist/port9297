@@ -13,7 +13,10 @@ import { useApi, useInstance } from "@/components/InstanceProvider";
 import { useBreadcrumbs } from "@/components/PageChrome";
 import { regionName } from "@/lib/regions";
 
-type Counts = Record<"running" | "instances" | "keyPairs" | "securityGroups" | "volumes" | "snapshots" | "images", number | null>;
+type Counts = Record<
+  "running" | "instances" | "launchTemplates" | "keyPairs" | "securityGroups" | "volumes" | "snapshots" | "images" | "loadBalancers" | "targetGroups" | "autoScalingGroups",
+  number | null
+>;
 
 export default function Ec2DashboardPage() {
   useBreadcrumbs(ec2Crumbs());
@@ -47,9 +50,13 @@ export default function Ec2DashboardPage() {
         <ColumnLayout columns={4} variant="text-grid" minColumnWidth={160}>
           {tile("Instances (running)", data?.running, "/ec2/instances")}
           {tile("Instances", data?.instances, "/ec2/instances")}
+          {tile("Launch templates", data?.launchTemplates, "/ec2/launch-templates")}
           {tile("AMIs", data?.images, "/ec2/images")}
           {tile("Key pairs", data?.keyPairs, "/ec2/key-pairs")}
           {tile("Security groups", data?.securityGroups, "/ec2/security-groups")}
+          {tile("Load balancers", data?.loadBalancers, "/ec2/load-balancers")}
+          {tile("Target groups", data?.targetGroups, "/ec2/target-groups")}
+          {tile("Auto Scaling groups", data?.autoScalingGroups, "/ec2/auto-scaling")}
           {tile("Volumes", data?.volumes)}
           {tile("Snapshots", data?.snapshots)}
         </ColumnLayout>

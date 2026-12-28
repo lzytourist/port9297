@@ -39,9 +39,13 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
         pages: [
           { text: "Dashboard", href: "/ec2" },
           { text: "Instances", href: "/ec2/instances" },
+          { text: "Launch Templates", href: "/ec2/launch-templates" },
           { text: "AMIs", href: "/ec2/images" },
           { text: "Security Groups", href: "/ec2/security-groups" },
           { text: "Key Pairs", href: "/ec2/key-pairs" },
+          { text: "Load Balancers", href: "/ec2/load-balancers" },
+          { text: "Target Groups", href: "/ec2/target-groups" },
+          { text: "Auto Scaling Groups", href: "/ec2/auto-scaling" },
         ],
       },
       {

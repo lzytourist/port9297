@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "dbInstances" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "stacks",
+  "buckets" | "functions" | "tables" | "dbInstances" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "stacks",
   number | null
 >;
 
@@ -43,6 +43,20 @@ const RESOURCES: {
     label: "Instances",
     href: "/ec2/instances",
     hint: "Virtual servers you launch from an AMI.",
+  },
+  {
+    key: "loadBalancers",
+    service: "Elastic Load Balancing",
+    label: "Load balancers",
+    href: "/ec2/load-balancers",
+    hint: "Distribute traffic across targets.",
+  },
+  {
+    key: "autoScalingGroups",
+    service: "EC2 Auto Scaling",
+    label: "Auto Scaling groups",
+    href: "/ec2/auto-scaling",
+    hint: "Scale EC2 capacity automatically.",
   },
   {
     key: "functions",

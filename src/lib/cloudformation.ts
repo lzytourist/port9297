@@ -286,6 +286,14 @@ export function consoleHrefForResource(resourceType: string, physicalId?: string
       return `/cloudwatch/dashboards/dashboard?name=${enc(physicalId)}`;
     case "AWS::EC2::Instance":
       return `/ec2/instances/instance?id=${enc(physicalId)}`;
+    case "AWS::EC2::LaunchTemplate":
+      return `/ec2/launch-templates/template?id=${enc(physicalId)}`;
+    case "AWS::ElasticLoadBalancingV2::LoadBalancer":
+      return `/ec2/load-balancers/load-balancer?arn=${enc(physicalId)}`;
+    case "AWS::ElasticLoadBalancingV2::TargetGroup":
+      return `/ec2/target-groups/target-group?arn=${enc(physicalId)}`;
+    case "AWS::AutoScaling::AutoScalingGroup":
+      return `/ec2/auto-scaling/group?name=${enc(physicalId)}`;
     case "AWS::EC2::SecurityGroup":
       return `/ec2/security-groups/group?id=${enc(physicalId)}`;
     case "AWS::EC2::KeyPair":

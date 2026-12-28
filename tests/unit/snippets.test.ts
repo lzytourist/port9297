@@ -112,6 +112,26 @@ describe("cliCommand", () => {
     expect(jsSnippet("cloudformation", "CreateStack", { StackName: "demo" })).toContain('from "@aws-sdk/client-cloudformation"');
     expect(pythonSnippet("cloudformation", "CreateStack", { StackName: "demo" })).toContain('boto3.client("cloudformation")');
   });
+
+  it("handles ELBv2 and EC2 Auto Scaling commands", () => {
+    expect(cliCommand("elbv2", "CreateLoadBalancer", { Name: "web-alb", Type: "application" })).toBe(
+      "aws elbv2 create-load-balancer --name web-alb --type application",
+    );
+    expect(jsSnippet("elbv2", "CreateLoadBalancer", { Name: "web-alb" })).toContain(
+      'from "@aws-sdk/client-elastic-load-balancing-v2"',
+    );
+    expect(pythonSnippet("elbv2", "CreateLoadBalancer", { Name: "web-alb" })).toContain('boto3.client("elbv2")');
+
+    expect(
+      cliCommand("autoscaling", "CreateAutoScalingGroup", { AutoScalingGroupName: "web-asg", MinSize: 1, MaxSize: 4 }),
+    ).toBe("aws autoscaling create-auto-scaling-group --auto-scaling-group-name web-asg --min-size 1 --max-size 4");
+    expect(jsSnippet("autoscaling", "CreateAutoScalingGroup", { AutoScalingGroupName: "web-asg" })).toContain(
+      'from "@aws-sdk/client-auto-scaling"',
+    );
+    expect(pythonSnippet("autoscaling", "CreateAutoScalingGroup", { AutoScalingGroupName: "web-asg" })).toContain(
+      'boto3.client("autoscaling")',
+    );
+  });
 });
 
 describe("SDK snippets", () => {

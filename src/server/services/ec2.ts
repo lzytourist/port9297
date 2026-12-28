@@ -52,6 +52,8 @@ import {
 } from "@aws-sdk/client-ec2";
 import { getClient } from "@/server/aws/clients";
 import { HttpError } from "@/server/http";
+import { countAutoScalingGroups, countLaunchTemplates } from "@/server/services/autoscaling";
+import { countLoadBalancers, countTargetGroups } from "@/server/services/elb";
 import type { Target } from "@/server/services/s3";
 import type { MetricSeries } from "@/server/services/dynamodb-extras";
 import {
@@ -708,7 +710,7 @@ export async function resourceCounts(t: Target) {
   const client = await ec2(t);
   const count = (p: Promise<number>) => p.catch(() => null);
   const instances = describe(client);
-  const [running, all, keyPairs, groups, volumes, snapshots, images] = await Promise.all([
+  const [running, all, keyPairs, groups, volumes, snapshots, images, launchTemplates, loadBalancers, targetGroups, autoScalingGroups] = await Promise.all([
     count(instances.then((x) => x.filter((i) => i.State?.Name === "running").length)),
     count(instances.then((x) => x.filter((i) => i.State?.Name !== "terminated").length)),
     count(client.send(new DescribeKeyPairsCommand({})).then((r) => r.KeyPairs?.length ?? 0)),
@@ -716,6 +718,10 @@ export async function resourceCounts(t: Target) {
     count(client.send(new DescribeVolumesCommand({})).then((r) => r.Volumes?.length ?? 0)),
     count(client.send(new DescribeSnapshotsCommand({ OwnerIds: ["self"] })).then((r) => r.Snapshots?.length ?? 0)),
     count(client.send(new DescribeImagesCommand({ Owners: ["self"] })).then((r) => r.Images?.length ?? 0)),
+    count(countLaunchTemplates(t)),
+    count(countLoadBalancers(t)),
+    count(countTargetGroups(t)),
+    count(countAutoScalingGroups(t)),
   ]);
-  return { running, instances: all, keyPairs, securityGroups: groups, volumes, snapshots, images };
+  return { running, instances: all, keyPairs, securityGroups: groups, volumes, snapshots, images, launchTemplates, loadBalancers, targetGroups, autoScalingGroups };
 }

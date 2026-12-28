@@ -10,7 +10,7 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 
 ## Highlights
 
-- **17 Curated Service Consoles** — Create, browse, test, and manage resources through familiar list views, detail tabs, and creation wizards.
+- **19 Curated Service Consoles** — Create, browse, test, and manage resources through familiar list views, detail tabs, and creation wizards.
 - **Live API Call Log & Code Generator** — Every action in the UI records the underlying SDK calls in a bottom/side split panel and generates ready-to-run **AWS CLI**, **JavaScript (AWS SDK v3)**, and **Python (`boto3`)** snippets alongside redacted request/response JSON.
 - **Built-in Emulator Manager** — Automatically discovers running `aws-emulator` instances in `~/.aws/emulator/<port>/`, lets you switch between isolated instances in one click, or starts and stops managed instances (`--telemetry off`) directly from the browser.
 - **Zero Browser Credential Exposure** — `aws-emulator` regenerates a self-signed CA (`ca.pem`) and SigV4 keys on every run. Port9297 keeps certificates and keys strictly on the local Next.js server (`127.0.0.1`) and never sends them to the browser.
@@ -43,9 +43,11 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 | Category | Service | What You Can Do |
 |---|---|---|
 | **Storage** | **S3** | Create/delete buckets, browse objects and folder prefixes, upload/download/copy/delete objects, inspect object properties and versions |
-| **Compute** | **EC2** | Launch, start, stop, reboot, and terminate instances; manage AMIs, security groups and their rules, and key pairs |
+| **Compute** | **EC2** | Launch, start, stop, reboot, and terminate instances; manage launch templates and versions, AMIs, security groups and their rules, and key pairs |
+| | **EC2 Auto Scaling** | Create Auto Scaling groups from launch templates, attach target groups, configure target tracking and simple scaling policies with live CloudWatch alarms, run instance refreshes, and monitor scaling activities and metrics |
 | | **Lambda** | Manage functions and layers, author/edit code or upload ZIP packages, configure runtime/env/settings, run test invocations with saved events, manage versions |
-| **Networking & Content Delivery** | **VPC** | Create VPCs (with the "VPC and more" option), subnets, route tables, internet and NAT gateways, and Elastic IPs |
+| **Networking & Content Delivery** | **Elastic Load Balancing (ALB & NLB)** | Create Application and Network Load Balancers with real local HTTP listeners, configure path/host/method routing rules (forward, fixed response, redirect), register EC2/IP/Lambda targets with health checks, test live ALB HTTP endpoints directly from the UI, and view CloudWatch metrics |
+| | **VPC** | Create VPCs (with the "VPC and more" option), subnets, route tables, internet and NAT gateways, and Elastic IPs |
 | **Database** | **Aurora & RDS** | Create and manage Aurora PostgreSQL/MySQL clusters (Serverless v2 and provisioned) and standalone PostgreSQL/MySQL/MariaDB DB instances; run live SQL queries in Query Editor via RDS Data API; manage snapshots & restores, DB subnet groups, parameter groups, engine logs, events, and CloudWatch metrics |
 | | **DynamoDB** | Create/configure tables, scan & query items, create/edit/delete items, run PartiQL queries, manage backups, and run S3 imports/exports |
 | **Security, Identity & Compliance** | **IAM** | Manage user groups, users, access keys/credentials, roles, and policies *(with clear notices that the emulator does not enforce IAM policies)* |

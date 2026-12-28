@@ -70,12 +70,24 @@ export async function refreshGroups() {
   await Promise.all([invalidate("/api/ec2/security-groups"), invalidate("/api/ec2/security-group"), invalidate("/api/ec2/instance")]);
 }
 
-type Section = "instances" | "images" | "security-groups" | "key-pairs";
+type Section =
+  | "instances"
+  | "launch-templates"
+  | "images"
+  | "security-groups"
+  | "key-pairs"
+  | "load-balancers"
+  | "target-groups"
+  | "auto-scaling";
 const SECTIONS: Record<Section, { text: string; href: string }> = {
   instances: { text: "Instances", href: "/ec2/instances" },
+  "launch-templates": { text: "Launch Templates", href: "/ec2/launch-templates" },
   images: { text: "AMIs", href: "/ec2/images" },
   "security-groups": { text: "Security Groups", href: "/ec2/security-groups" },
   "key-pairs": { text: "Key pairs", href: "/ec2/key-pairs" },
+  "load-balancers": { text: "Load Balancers", href: "/ec2/load-balancers" },
+  "target-groups": { text: "Target Groups", href: "/ec2/target-groups" },
+  "auto-scaling": { text: "Auto Scaling Groups", href: "/ec2/auto-scaling" },
 };
 
 export function ec2Crumbs(section?: Section, ...pages: { text: string; href: string }[]) {

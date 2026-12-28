@@ -22,11 +22,13 @@
   "dependencies": {
     "@aws-sdk/client-apigatewayv2": "^3.1197.0",
     "@aws-sdk/client-application-auto-scaling": "^3.1197.0",
+    "@aws-sdk/client-auto-scaling": "^3.1197.0",
     "@aws-sdk/client-cloudformation": "^3.1197.0",
     "@aws-sdk/client-cloudwatch": "^3.1197.0",
     "@aws-sdk/client-cloudwatch-logs": "^3.1197.0",
     "@aws-sdk/client-dynamodb": "^3.1197.0",
     "@aws-sdk/client-ec2": "^3.1197.0",
+    "@aws-sdk/client-elastic-load-balancing-v2": "^3.1197.0",
     "@aws-sdk/client-eventbridge": "^3.1197.0",
     "@aws-sdk/client-firehose": "^3.1197.0",
     "@aws-sdk/client-iam": "^3.1197.0",
