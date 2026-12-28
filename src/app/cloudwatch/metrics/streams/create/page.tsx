@@ -19,6 +19,7 @@ import Spinner from "@cloudscape-design/components/spinner";
 import { TagsStep } from "@/components/cloudwatch-alarms";
 import { useMetricsList } from "@/components/cloudwatch-metrics";
 import { cwCrumbs, streamHref } from "@/components/cloudwatch";
+import { ConsoleLink } from "@/components/ConsoleLink";
 import { invalidate, useApi } from "@/components/InstanceProvider";
 import { ActionErrorAlert, useAction, useBreadcrumbs, type ActionError } from "@/components/PageChrome";
 import { api } from "@/lib/api";
@@ -86,7 +87,19 @@ function StreamForm({ initial, editName }: { initial: MetricStreamForm; editName
         <SpaceBetween size="l">
           <Container header={<Header variant="h2" description="Custom setup with Firehose: choose an existing Firehose stream and a role CloudWatch uses to write to it.">Destination</Header>}>
             <SpaceBetween size="l">
-              <FormField label="Select your Amazon Data Firehose stream" description={firehose && !firehose.streams.length ? "There are no Firehose streams in this Region. Create one first, for example with aws firehose create-delivery-stream." : undefined}>
+              <FormField
+                label="Select your Amazon Data Firehose stream"
+                description={
+                  firehose && !firehose.streams.length ? (
+                    <>
+                      There are no Firehose streams in this Region.{" "}
+                      <ConsoleLink href="/firehose/create">Create a Firehose stream</ConsoleLink> first.
+                    </>
+                  ) : (
+                    <ConsoleLink href="/firehose/create">Create a Firehose stream</ConsoleLink>
+                  )
+                }
+              >
                 <Select
                   selectedOption={form.firehoseArn ? { value: form.firehoseArn, label: form.firehoseArn.split("/").pop() } : null}
                   placeholder="Choose a Firehose stream"

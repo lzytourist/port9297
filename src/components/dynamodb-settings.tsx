@@ -15,6 +15,7 @@ import ConfirmModal from "@/components/ConfirmModal";
 import { ConsoleLink } from "@/components/ConsoleLink";
 import { OnOff, TableStatus } from "@/components/dynamodb";
 import { useChange } from "@/components/dynamodb-table";
+import { dataStreamHref } from "@/components/kinesis";
 import { useApi } from "@/components/InstanceProvider";
 import { useAction } from "@/components/PageChrome";
 import { Field } from "@/components/s3";
@@ -234,7 +235,15 @@ export function StreamsTab({ table, settings }: TabProps) {
           <Field label="Status">
             <OnOff status={kinesis?.status} />
           </Field>
-          <Field label="Destination Kinesis data stream">{kinesis?.streamArn.split("/").pop() ?? "-"}</Field>
+          <Field label="Destination Kinesis data stream">
+            {kinesis ? (
+              <ConsoleLink href={dataStreamHref(kinesis.streamArn.split("/").pop() ?? kinesis.streamArn)}>
+                {kinesis.streamArn.split("/").pop()}
+              </ConsoleLink>
+            ) : (
+              "-"
+            )}
+          </Field>
           <Field label="Approximate creation date time precision">{kinesis?.precision === "MICROSECOND" ? "Microsecond" : kinesis ? "Millisecond" : "-"}</Field>
         </ColumnLayout>
       </Section>

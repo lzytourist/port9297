@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "dbInstances" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "stacks",
+  "buckets" | "functions" | "tables" | "dbInstances" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "dataStreams" | "firehoseStreams" | "stacks",
   number | null
 >;
 
@@ -78,6 +78,20 @@ const RESOURCES: {
     label: "Tables",
     href: "/dynamodb",
     hint: "Key-value and document data.",
+  },
+  {
+    key: "dataStreams",
+    service: "Kinesis",
+    label: "Data streams",
+    href: "/kinesis/streams",
+    hint: "Capture and replay real-time data records.",
+  },
+  {
+    key: "firehoseStreams",
+    service: "Data Firehose",
+    label: "Delivery streams",
+    href: "/firehose",
+    hint: "Deliver streaming data continuously to S3.",
   },
   {
     key: "users",

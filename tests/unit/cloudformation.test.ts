@@ -67,6 +67,13 @@ describe("consoleHrefForResource", () => {
     expect(consoleHrefForResource("AWS::RDS::DBCluster", "aurora-1")).toBe("/rds/databases/cluster?id=aurora-1");
     expect(consoleHrefForResource("AWS::RDS::DBInstance", "db-1")).toBe("/rds/databases/instance?id=db-1");
     expect(consoleHrefForResource("AWS::RDS::DBParameterGroup", "pg-1")).toBe("/rds/parameter-groups/group?kind=instance&name=pg-1");
+    expect(consoleHrefForResource("AWS::Kinesis::Stream", "orders-stream")).toBe("/kinesis/streams/stream?name=orders-stream");
+    expect(consoleHrefForResource("AWS::Kinesis::Stream", "arn:aws:kinesis:us-east-1:000000000000:stream/orders-stream")).toBe(
+      "/kinesis/streams/stream?name=orders-stream",
+    );
+    expect(
+      consoleHrefForResource("AWS::KinesisFirehose::DeliveryStream", "arn:aws:firehose:us-east-1:000000000000:deliverystream/logs-to-s3"),
+    ).toBe("/firehose/stream?name=logs-to-s3");
     expect(consoleHrefForResource("AWS::CloudFormation::Stack", "arn:aws:cloudformation:us-east-1:000000000000:stack/child/uuid")).toContain(
       "/cloudformation/stack?id=",
     );

@@ -6,6 +6,7 @@ import Header from "@cloudscape-design/components/header";
 import RadioGroup from "@cloudscape-design/components/radio-group";
 import Select from "@cloudscape-design/components/select";
 import SpaceBetween from "@cloudscape-design/components/space-between";
+import { ConsoleLink } from "@/components/ConsoleLink";
 import { TableEditPage } from "@/components/dynamodb";
 import { useApi } from "@/components/InstanceProvider";
 
@@ -18,7 +19,15 @@ function Streams({ value, onChange }: { value: string; onChange: (arn: string) =
   const { data, isLoading } = useApi<{ streams: { name: string; arn: string; status: string }[] }>("/api/dynamodb/resources?type=kinesis");
   const chosen = data?.streams.find((s) => s.arn === value);
   return (
-    <FormField label="Destination Kinesis data stream" description="Choose the data stream that receives the table's item-level changes.">
+    <FormField
+      label="Destination Kinesis data stream"
+      description={
+        <>
+          Choose the data stream that receives the table&apos;s item-level changes.{" "}
+          <ConsoleLink href="/kinesis/streams/create">Create a data stream</ConsoleLink>
+        </>
+      }
+    >
       <Select
         statusType={isLoading ? "loading" : "finished"}
         placeholder="Choose a data stream"

@@ -98,7 +98,9 @@ export function recordCall(call: Omit<RecordedCall, "id" | "time" | "snippets" |
   input: unknown;
   output?: unknown;
 }): RecordedCall {
-  const options = { binaryAsBase64: call.service === "dynamodb" };
+  const options = {
+    binaryAsBase64: call.service === "dynamodb" || call.service === "kinesis" || call.service === "firehose",
+  };
   const input = withoutSdkDefaults(call.service, (sanitize(call.input, 0, options) ?? {}) as Record<string, unknown>);
   const { output, truncated } = trimOutput(sanitize(call.output, 0, options));
   const entry: RecordedCall = {

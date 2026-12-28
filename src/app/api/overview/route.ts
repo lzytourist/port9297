@@ -16,13 +16,15 @@ import { countLoadBalancers } from "@/server/services/elb";
 import { countAutoScalingGroups } from "@/server/services/autoscaling";
 import { countDbInstances } from "@/server/services/rds";
 import { countActiveStacks } from "@/server/services/cloudformation";
+import { countDataStreams } from "@/server/services/kinesis";
+import { countFirehoseStreams } from "@/server/services/firehose";
 
 /** Counts resources in each service. A service that fails shows as null instead of failing the page. */
 export const GET = route(async (request) => {
   const t = targetOf(request);
   const count = (p: Promise<{ length: number } | number>) =>
     p.then((v) => (typeof v === "number" ? v : v.length)).catch(() => null);
-  const [buckets, functions, tables, dbInstances, users, roles, logGroups, queues, topics, secrets, parameters, rules, apis, stateMachines, keys, instances, loadBalancers, autoScalingGroups, stacks] = await Promise.all([
+  const [buckets, functions, tables, dbInstances, users, roles, logGroups, queues, topics, secrets, parameters, rules, apis, stateMachines, keys, instances, loadBalancers, autoScalingGroups, dataStreams, firehoseStreams, stacks] = await Promise.all([
     count(listBuckets(t)),
     count(listFunctions(t)),
     count(countTables(t)),
@@ -41,7 +43,9 @@ export const GET = route(async (request) => {
     count(countInstances(t)),
     count(countLoadBalancers(t)),
     count(countAutoScalingGroups(t)),
+    count(countDataStreams(t)),
+    count(countFirehoseStreams(t)),
     count(countActiveStacks(t)),
   ]);
-  return Response.json({ buckets, functions, tables, dbInstances, users, roles, logGroups, queues, topics, secrets, parameters, rules, apis, stateMachines, keys, instances, loadBalancers, autoScalingGroups, stacks });
+  return Response.json({ buckets, functions, tables, dbInstances, users, roles, logGroups, queues, topics, secrets, parameters, rules, apis, stateMachines, keys, instances, loadBalancers, autoScalingGroups, dataStreams, firehoseStreams, stacks });
 });

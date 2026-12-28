@@ -107,6 +107,20 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
     ],
   },
   {
+    text: "Analytics",
+    items: [
+      {
+        text: "Kinesis",
+        href: "/kinesis",
+        pages: [
+          { text: "Dashboard", href: "/kinesis" },
+          { text: "Data streams", href: "/kinesis/streams" },
+          { text: "Data Firehose", href: "/firehose" },
+        ],
+      },
+    ],
+  },
+  {
     text: "Security, identity and compliance",
     items: [
       {

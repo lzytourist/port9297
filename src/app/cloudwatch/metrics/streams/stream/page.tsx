@@ -11,15 +11,18 @@ import KeyValuePairs from "@cloudscape-design/components/key-value-pairs";
 import SpaceBetween from "@cloudscape-design/components/space-between";
 import Spinner from "@cloudscape-design/components/spinner";
 import ConfirmModal from "@/components/ConfirmModal";
+import { ConsoleLink } from "@/components/ConsoleLink";
 import { CwTagsModal } from "@/components/cloudwatch-alarms";
 import { cwCrumbs, streamHref } from "@/components/cloudwatch";
 import { StreamState } from "@/components/cloudwatch-streams";
 import { TagsTable } from "@/components/ec2";
+import { firehoseHref } from "@/components/kinesis";
 import { invalidate, useApi } from "@/components/InstanceProvider";
 import { useAction, useBreadcrumbs } from "@/components/PageChrome";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { OUTPUT_FORMATS, type TagPair } from "@/lib/cloudwatch";
+import { firehoseNameFromArn } from "@/lib/kinesis";
 import type { MetricStream } from "@/server/services/cloudwatch";
 
 function StreamDetails() {
@@ -63,7 +66,16 @@ function StreamDetails() {
           items={[
             { label: "State", value: <StreamState state={s.state} /> },
             { label: "Output format", value: OUTPUT_FORMATS.find((f) => f.value === s.outputFormat)?.label ?? s.outputFormat },
-            { label: "Firehose stream", value: <Box variant="code" fontSize="body-s">{s.firehoseArn}</Box> },
+            {
+              label: "Firehose stream",
+              value: (
+                <ConsoleLink href={firehoseHref(firehoseNameFromArn(s.firehoseArn))}>
+                  <Box variant="code" fontSize="body-s" tagOverride="span">
+                    {s.firehoseArn}
+                  </Box>
+                </ConsoleLink>
+              ),
+            },
             { label: "Service role", value: s.roleArn ?? "-" },
             { label: "ARN", value: <Box variant="code" fontSize="body-s">{s.arn}</Box> },
             { label: "Created", value: s.created ? formatDate(s.created) : "-" },

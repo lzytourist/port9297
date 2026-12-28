@@ -10,7 +10,7 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 
 ## Highlights
 
-- **19 Curated Service Consoles** — Create, browse, test, and manage resources through familiar list views, detail tabs, and creation wizards.
+- **21 Curated Service Consoles** — Create, browse, test, and manage resources through familiar list views, detail tabs, and creation wizards.
 - **Live API Call Log & Code Generator** — Every action in the UI records the underlying SDK calls in a bottom/side split panel and generates ready-to-run **AWS CLI**, **JavaScript (AWS SDK v3)**, and **Python (`boto3`)** snippets alongside redacted request/response JSON.
 - **Built-in Emulator Manager** — Automatically discovers running `aws-emulator` instances in `~/.aws/emulator/<port>/`, lets you switch between isolated instances in one click, or starts and stops managed instances (`--telemetry off`) directly from the browser.
 - **Zero Browser Credential Exposure** — `aws-emulator` regenerates a self-signed CA (`ca.pem`) and SigV4 keys on every run. Port9297 keeps certificates and keys strictly on the local Next.js server (`127.0.0.1`) and never sends them to the browser.
@@ -50,6 +50,8 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 | | **VPC** | Create VPCs (with the "VPC and more" option), subnets, route tables, internet and NAT gateways, and Elastic IPs |
 | **Database** | **Aurora & RDS** | Create and manage Aurora PostgreSQL/MySQL clusters (Serverless v2 and provisioned) and standalone PostgreSQL/MySQL/MariaDB DB instances; run live SQL queries in Query Editor via RDS Data API; manage snapshots & restores, DB subnet groups, parameter groups, engine logs, events, and CloudWatch metrics |
 | | **DynamoDB** | Create/configure tables, scan & query items, create/edit/delete items, run PartiQL queries, manage backups, and run S3 imports/exports |
+| **Analytics** | **Kinesis Data Streams** | Create on-demand or provisioned data streams, publish single or demo batch records, inspect shard records in Data Viewer (`TRIM_HORIZON`, `LATEST`, sequence, timestamp), reshard, adjust retention & KMS encryption, toggle enhanced shard metrics, register Enhanced Fan-Out consumers, and edit resource policies |
+| | **Amazon Data Firehose** | Create Direct PUT or Kinesis-sourced delivery streams to Amazon S3 with optional live AWS Lambda record transformation, compression (`GZIP`/`ZIP`/`Snappy`), automatic IAM service role setup, demo record testing, live delivered S3 object browsing, and CloudWatch metrics |
 | **Security, Identity & Compliance** | **IAM** | Manage user groups, users, access keys/credentials, roles, and policies *(with clear notices that the emulator does not enforce IAM policies)* |
 | | **KMS** | Browse AWS managed keys, create and manage customer managed keys, aliases, key rotation, and policies |
 | | **Secrets Manager** | Create, inspect, rotate/update, delete, and restore secrets |

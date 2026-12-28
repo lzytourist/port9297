@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cliCommand, jsSnippet, pythonSnippet, shellQuote, xformName } from "@/lib/snippets";
-import { sanitize, withoutSdkDefaults } from "@/server/recorder/recorder";
+import { recordCall, sanitize, withoutSdkDefaults } from "@/server/recorder/recorder";
 
 describe("xformName", () => {
   it.each([
@@ -131,6 +131,42 @@ describe("cliCommand", () => {
     expect(pythonSnippet("autoscaling", "CreateAutoScalingGroup", { AutoScalingGroupName: "web-asg" })).toContain(
       'boto3.client("autoscaling")',
     );
+  });
+
+  it("handles Kinesis Data Streams and Firehose commands with base64 binary payloads", () => {
+    expect(cliCommand("kinesis", "CreateStream", { StreamName: "orders", ShardCount: 2 })).toBe(
+      "aws kinesis create-stream --stream-name orders --shard-count 2",
+    );
+    expect(jsSnippet("kinesis", "PutRecord", { StreamName: "orders", PartitionKey: "k1" })).toContain(
+      'from "@aws-sdk/client-kinesis"',
+    );
+    expect(pythonSnippet("kinesis", "PutRecord", { StreamName: "orders", PartitionKey: "k1" })).toContain(
+      'boto3.client("kinesis")',
+    );
+
+    const kEntry = recordCall({
+      port: 99999,
+      region: "us-east-1",
+      service: "kinesis",
+      operation: "PutRecord",
+      input: { StreamName: "orders", PartitionKey: "k1", Data: new TextEncoder().encode("hello") },
+      ok: true,
+      durationMs: 5,
+    });
+    expect(kEntry.snippets.cli).toBe("aws kinesis put-record --stream-name orders --partition-key k1 --data aGVsbG8=");
+
+    const fhEntry = recordCall({
+      port: 99999,
+      region: "us-east-1",
+      service: "firehose",
+      operation: "PutRecord",
+      input: { DeliveryStreamName: "logs-to-s3", Record: { Data: new TextEncoder().encode("hi\n") } },
+      ok: true,
+      durationMs: 5,
+    });
+    expect(fhEntry.snippets.cli).toBe(`aws firehose put-record --delivery-stream-name logs-to-s3 --record '{"Data":"aGkK"}'`);
+    expect(fhEntry.snippets.javascript).toContain('from "@aws-sdk/client-firehose"');
+    expect(fhEntry.snippets.python).toContain('boto3.client("firehose")');
   });
 });
 

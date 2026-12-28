@@ -320,6 +320,12 @@ export function consoleHrefForResource(resourceType: string, physicalId?: string
       return `/rds/parameter-groups/group?kind=instance&name=${enc(physicalId)}`;
     case "AWS::RDS::DBClusterParameterGroup":
       return `/rds/parameter-groups/group?kind=cluster&name=${enc(physicalId)}`;
+    case "AWS::Kinesis::Stream":
+      return `/kinesis/streams/stream?name=${enc(physicalId.startsWith("arn:") ? lastAfter(physicalId, "/") : physicalId)}`;
+    case "AWS::Kinesis::StreamConsumer":
+      return `/kinesis/streams`;
+    case "AWS::KinesisFirehose::DeliveryStream":
+      return `/firehose/stream?name=${enc(physicalId.startsWith("arn:") ? lastAfter(physicalId, "/") : physicalId)}`;
     case "AWS::CloudFormation::Stack":
       return `/cloudformation/stack?id=${enc(physicalId)}`;
     default:
