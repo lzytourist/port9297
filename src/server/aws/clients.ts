@@ -2,6 +2,8 @@ import "server-only";
 import https from "node:https";
 import { ACMClient } from "@aws-sdk/client-acm";
 import { ApplicationAutoScalingClient } from "@aws-sdk/client-application-auto-scaling";
+import { AthenaClient } from "@aws-sdk/client-athena";
+import { AwsJson1_1Protocol } from "@aws-sdk/core/protocols";
 import { AutoScalingClient } from "@aws-sdk/client-auto-scaling";
 import { CloudFormationClient } from "@aws-sdk/client-cloudformation";
 import { CloudFrontClient } from "@aws-sdk/client-cloudfront";
@@ -19,6 +21,7 @@ import { ECSClient } from "@aws-sdk/client-ecs";
 import { ElasticLoadBalancingV2Client } from "@aws-sdk/client-elastic-load-balancing-v2";
 import { ElastiCacheClient } from "@aws-sdk/client-elasticache";
 import { EventBridgeClient } from "@aws-sdk/client-eventbridge";
+import { GlueClient } from "@aws-sdk/client-glue";
 import { IAMClient } from "@aws-sdk/client-iam";
 import { KinesisClient } from "@aws-sdk/client-kinesis";
 import { KMSClient } from "@aws-sdk/client-kms";
@@ -89,6 +92,9 @@ const factories = {
   cloudtrail: (c: BaseConfig) => new CloudTrailClient(c),
   config: (c: BaseConfig) => new ConfigServiceClient(c),
   sesv2: (c: BaseConfig) => new SESv2Client(c),
+  // The SDK defaults Athena to restJson; the emulator speaks AWS JSON 1.1 (x-amz-target).
+  athena: (c: BaseConfig) => new AthenaClient({ ...c, protocol: AwsJson1_1Protocol }),
+  glue: (c: BaseConfig) => new GlueClient(c),
 };
 
 export type ServiceId = keyof typeof factories;
@@ -131,6 +137,8 @@ const recordedServiceName: Record<ServiceId, string> = {
   cloudtrail: "cloudtrail",
   config: "configservice",
   sesv2: "sesv2",
+  athena: "athena",
+  glue: "glue",
 };
 
 interface Recordable {

@@ -140,6 +140,15 @@ describe("consoleHrefForResource", () => {
       "/ses/configuration-sets",
     );
     expect(consoleHrefForResource("AWS::SES::ContactList", "newsletter")).toBe("/ses/contact-lists");
+    expect(consoleHrefForResource("AWS::Athena::WorkGroup", "analytics-wg")).toBe("/athena/workgroups");
+    expect(consoleHrefForResource("AWS::Athena::NamedQuery", "nq-1")).toBe("/athena/saved-queries");
+    expect(consoleHrefForResource("AWS::Athena::PreparedStatement", "ps-1")).toBe("/athena/saved-queries");
+    expect(consoleHrefForResource("AWS::Athena::DataCatalog", "AwsDataCatalog")).toBe("/athena");
+    expect(consoleHrefForResource("AWS::Glue::Database", "sample_lake")).toBe("/glue/databases");
+    expect(consoleHrefForResource("AWS::Glue::Table", "orders")).toBe("/glue/tables");
+    expect(consoleHrefForResource("AWS::Glue::Partition", "2026-12")).toBe("/glue/tables");
+    expect(consoleHrefForResource("AWS::Glue::Crawler", "events-crawler")).toBe("/glue/crawlers");
+    expect(consoleHrefForResource("AWS::Glue::Job", "etl-1")).toBe("/glue/jobs");
     expect(consoleHrefForResource("AWS::CloudFormation::Stack", "arn:aws:cloudformation:us-east-1:000000000000:stack/child/uuid")).toContain(
       "/cloudformation/stack?id=",
     );

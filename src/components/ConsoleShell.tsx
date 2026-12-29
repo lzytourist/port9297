@@ -155,6 +155,27 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
     text: "Analytics",
     items: [
       {
+        text: "Athena",
+        href: "/athena",
+        pages: [
+          { text: "Query editor", href: "/athena" },
+          { text: "Recent queries", href: "/athena/queries" },
+          { text: "Saved queries", href: "/athena/saved-queries" },
+          { text: "Workgroups", href: "/athena/workgroups" },
+        ],
+      },
+      {
+        text: "AWS Glue",
+        href: "/glue",
+        pages: [
+          { text: "Dashboard", href: "/glue" },
+          { text: "Databases", href: "/glue/databases" },
+          { text: "Tables", href: "/glue/tables" },
+          { text: "Crawlers", href: "/glue/crawlers" },
+          { text: "ETL jobs", href: "/glue/jobs" },
+        ],
+      },
+      {
         text: "Kinesis",
         href: "/kinesis",
         pages: [

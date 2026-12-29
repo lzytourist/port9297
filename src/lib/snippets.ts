@@ -86,6 +86,18 @@ export const SERVICE_NAMES: Record<string, { cli: string; jsPackage: string; jsC
     jsClient: "SESv2Client",
     boto3: "sesv2",
   },
+  athena: {
+    cli: "athena",
+    jsPackage: "@aws-sdk/client-athena",
+    jsClient: "AthenaClient",
+    boto3: "athena",
+  },
+  glue: {
+    cli: "glue",
+    jsPackage: "@aws-sdk/client-glue",
+    jsClient: "GlueClient",
+    boto3: "glue",
+  },
 };
 
 /**

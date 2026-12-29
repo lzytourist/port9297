@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "dbInstances" | "caches" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "hostedZones" | "distributions" | "certificates" | "userPools" | "identityPools" | "dataStreams" | "firehoseStreams" | "stacks" | "trails" | "configRules" | "emailIdentities",
+  "buckets" | "functions" | "tables" | "dbInstances" | "caches" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "hostedZones" | "distributions" | "certificates" | "userPools" | "identityPools" | "dataStreams" | "firehoseStreams" | "stacks" | "trails" | "configRules" | "emailIdentities" | "athenaWorkgroups" | "glueTables",
   number | null
 >;
 
@@ -120,6 +120,20 @@ const RESOURCES: {
     label: "Data streams",
     href: "/kinesis/streams",
     hint: "Capture and replay real-time data records.",
+  },
+  {
+    key: "athenaWorkgroups",
+    service: "Athena",
+    label: "Workgroups",
+    href: "/athena",
+    hint: "Run live SQL queries directly over S3 CSV & JSON data lakes.",
+  },
+  {
+    key: "glueTables",
+    service: "AWS Glue",
+    label: "Data Catalog tables",
+    href: "/glue/tables",
+    hint: "Catalog S3 tables & partitions, run crawlers, and trigger ETL jobs.",
   },
   {
     key: "firehoseStreams",

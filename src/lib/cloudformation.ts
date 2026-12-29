@@ -395,6 +395,22 @@ export function consoleHrefForResource(resourceType: string, physicalId?: string
       return `/ses/configuration-sets`;
     case "AWS::SES::ContactList":
       return `/ses/contact-lists`;
+    case "AWS::Athena::WorkGroup":
+      return `/athena/workgroups`;
+    case "AWS::Athena::NamedQuery":
+    case "AWS::Athena::PreparedStatement":
+      return `/athena/saved-queries`;
+    case "AWS::Athena::DataCatalog":
+      return `/athena`;
+    case "AWS::Glue::Database":
+      return `/glue/databases`;
+    case "AWS::Glue::Table":
+    case "AWS::Glue::Partition":
+      return `/glue/tables`;
+    case "AWS::Glue::Crawler":
+      return `/glue/crawlers`;
+    case "AWS::Glue::Job":
+      return `/glue/jobs`;
     case "AWS::CloudFormation::Stack":
       return `/cloudformation/stack?id=${enc(physicalId)}`;
     default:

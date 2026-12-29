@@ -10,7 +10,7 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 
 ## Highlights
 
-- **31 Curated Service Consoles** — Create, browse, test, and manage resources through familiar list views, detail tabs, and creation wizards.
+- **33 Curated Service Consoles** — Create, browse, test, and manage resources through familiar list views, detail tabs, and creation wizards.
 - **Live API Call Log & Code Generator** — Every action in the UI records the underlying SDK calls in a bottom/side split panel and generates ready-to-run **AWS CLI**, **JavaScript (AWS SDK v3)**, and **Python (`boto3`)** snippets alongside redacted request/response JSON.
 - **Built-in Emulator Manager** — Automatically discovers running `aws-emulator` instances in `~/.aws/emulator/<port>/`, lets you switch between isolated instances in one click, or starts and stops managed instances (`--telemetry off`) directly from the browser.
 - **Zero Browser Credential Exposure** — `aws-emulator` regenerates a self-signed CA (`ca.pem`) and SigV4 keys on every run. Port9297 keeps certificates and keys strictly on the local Next.js server (`127.0.0.1`) and never sends them to the browser.
@@ -55,7 +55,9 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 | **Database** | **Aurora & RDS** | Create and manage Aurora PostgreSQL/MySQL clusters (Serverless v2 and provisioned) and standalone PostgreSQL/MySQL/MariaDB DB instances; run live SQL queries in Query Editor via RDS Data API; manage snapshots & restores, DB subnet groups, parameter groups, engine logs, events, and CloudWatch metrics |
 | | **DynamoDB** | Create/configure tables, scan & query items, create/edit/delete items, run PartiQL queries, manage backups, and run S3 imports/exports |
 | | **ElastiCache** | Create Valkey, Redis OSS, Serverless, and Memcached caches; execute live RESP2 commands directly against local Primary and Reader Replica TCP endpoints in the built-in Command Runner; manage snapshots, subnet groups, parameter groups, and events |
-| **Analytics** | **Kinesis Data Streams** | Create on-demand or provisioned data streams, publish single or demo batch records, inspect shard records in Data Viewer (`TRIM_HORIZON`, `LATEST`, sequence, timestamp), reshard, adjust retention & KMS encryption, toggle enhanced shard metrics, register Enhanced Fan-Out consumers, and edit resource policies |
+| **Analytics** | **Amazon Athena** | Run live interactive SQL queries (`SELECT`, `GROUP BY`, `JOIN`, `CREATE DATABASE`, `CREATE VIEW`) directly over S3 CSV & JSON datasets cataloged in AWS Glue; seed a demo data lake in one click; inspect query results & S3 `.csv` outputs; manage workgroups, saved queries, prepared statements, and query history |
+| | **AWS Glue** | Manage Data Catalog databases, external S3 tables (CSV, TSV, JSON, Parquet presets), and table partitions; provision & run S3 Crawlers and Spark/Python ETL Jobs with automatic `glue.amazonaws.com` IAM role setup |
+| | **Kinesis Data Streams** | Create on-demand or provisioned data streams, publish single or demo batch records, inspect shard records in Data Viewer (`TRIM_HORIZON`, `LATEST`, sequence, timestamp), reshard, adjust retention & KMS encryption, toggle enhanced shard metrics, register Enhanced Fan-Out consumers, and edit resource policies |
 | | **Amazon Data Firehose** | Create Direct PUT or Kinesis-sourced delivery streams to Amazon S3 with optional live AWS Lambda record transformation, compression (`GZIP`/`ZIP`/`Snappy`), automatic IAM service role setup, demo record testing, live delivered S3 object browsing, and CloudWatch metrics |
 | **Security, Identity & Compliance** | **IAM** | Manage user groups, users, access keys/credentials, roles, and policies *(with clear notices that the emulator does not enforce IAM policies)* |
 | | **KMS** | Browse AWS managed keys, create and manage customer managed keys, aliases, key rotation, and policies |

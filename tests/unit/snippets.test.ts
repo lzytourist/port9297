@@ -288,6 +288,24 @@ describe("SDK snippets", () => {
     );
   });
 
+  it("handles Athena and Glue commands", () => {
+    expect(cliCommand("athena", "StartQueryExecution", { QueryString: "SELECT 1", WorkGroup: "primary" })).toBe(
+      "aws athena start-query-execution --query-string 'SELECT 1' --work-group primary",
+    );
+    expect(jsSnippet("athena", "GetQueryResults", { QueryExecutionId: "q1" })).toContain(
+      'from "@aws-sdk/client-athena"',
+    );
+    expect(pythonSnippet("athena", "ListWorkGroups", {})).toContain('boto3.client("athena")');
+
+    expect(cliCommand("glue", "GetTables", { DatabaseName: "sample_lake" })).toBe(
+      "aws glue get-tables --database-name sample_lake",
+    );
+    expect(jsSnippet("glue", "CreateTable", { DatabaseName: "sample_lake" })).toContain(
+      'from "@aws-sdk/client-glue"',
+    );
+    expect(pythonSnippet("glue", "StartCrawler", { Name: "c1" })).toContain('boto3.client("glue")');
+  });
+
   it("writes boto3 code", () => {
     expect(pythonSnippet("s3", "ListObjectsV2", { Bucket: "demo", MaxKeys: 10 })).toBe(
       [
