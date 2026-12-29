@@ -23,13 +23,14 @@ import { countClusters } from "@/server/services/ecs";
 import { countHostedZones } from "@/server/services/route53";
 import { countDistributions } from "@/server/services/cloudfront";
 import { countCertificates } from "@/server/services/acm";
+import { countIdentityPools, countUserPools } from "@/server/services/cognito";
 
 /** Counts resources in each service. A service that fails shows as null instead of failing the page. */
 export const GET = route(async (request) => {
   const t = targetOf(request);
   const count = (p: Promise<{ length: number } | number>) =>
     p.then((v) => (typeof v === "number" ? v : v.length)).catch(() => null);
-  const [buckets, functions, tables, dbInstances, users, roles, logGroups, queues, topics, secrets, parameters, rules, apis, stateMachines, keys, instances, loadBalancers, autoScalingGroups, ecsClusters, ecrRepositories, hostedZones, distributions, certificates, dataStreams, firehoseStreams, stacks] = await Promise.all([
+  const [buckets, functions, tables, dbInstances, users, roles, logGroups, queues, topics, secrets, parameters, rules, apis, stateMachines, keys, instances, loadBalancers, autoScalingGroups, ecsClusters, ecrRepositories, hostedZones, distributions, certificates, userPools, identityPools, dataStreams, firehoseStreams, stacks] = await Promise.all([
     count(listBuckets(t)),
     count(listFunctions(t)),
     count(countTables(t)),
@@ -53,9 +54,11 @@ export const GET = route(async (request) => {
     count(countHostedZones(t)),
     count(countDistributions(t)),
     count(countCertificates(t)),
+    count(countUserPools(t)),
+    count(countIdentityPools(t)),
     count(countDataStreams(t)),
     count(countFirehoseStreams(t)),
     count(countActiveStacks(t)),
   ]);
-  return Response.json({ buckets, functions, tables, dbInstances, users, roles, logGroups, queues, topics, secrets, parameters, rules, apis, stateMachines, keys, instances, loadBalancers, autoScalingGroups, ecsClusters, ecrRepositories, hostedZones, distributions, certificates, dataStreams, firehoseStreams, stacks });
+  return Response.json({ buckets, functions, tables, dbInstances, users, roles, logGroups, queues, topics, secrets, parameters, rules, apis, stateMachines, keys, instances, loadBalancers, autoScalingGroups, ecsClusters, ecrRepositories, hostedZones, distributions, certificates, userPools, identityPools, dataStreams, firehoseStreams, stacks });
 });

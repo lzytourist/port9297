@@ -228,6 +228,27 @@ describe("SDK snippets", () => {
     expect(pythonSnippet("cloudfront", "ListDistributions", {})).toContain('boto3.client("cloudfront")');
   });
 
+  it("handles Cognito User Pools and Identity Pools commands", () => {
+    expect(cliCommand("cognito-idp", "CreateUserPool", { PoolName: "app-users" })).toBe(
+      "aws cognito-idp create-user-pool --pool-name app-users",
+    );
+    expect(jsSnippet("cognito-idp", "CreateUserPool", { PoolName: "app-users" })).toContain(
+      'from "@aws-sdk/client-cognito-identity-provider"',
+    );
+    expect(pythonSnippet("cognito-idp", "CreateUserPool", { PoolName: "app-users" })).toContain(
+      'boto3.client("cognito-idp")',
+    );
+    expect(cliCommand("cognito-identity", "CreateIdentityPool", { IdentityPoolName: "app_id_pool" })).toBe(
+      "aws cognito-identity create-identity-pool --identity-pool-name app_id_pool",
+    );
+    expect(jsSnippet("cognito-identity", "CreateIdentityPool", { IdentityPoolName: "app_id_pool" })).toContain(
+      'from "@aws-sdk/client-cognito-identity"',
+    );
+    expect(pythonSnippet("cognito-identity", "CreateIdentityPool", { IdentityPoolName: "app_id_pool" })).toContain(
+      'boto3.client("cognito-identity")',
+    );
+  });
+
   it("writes boto3 code", () => {
     expect(pythonSnippet("s3", "ListObjectsV2", { Bucket: "demo", MaxKeys: 10 })).toBe(
       [

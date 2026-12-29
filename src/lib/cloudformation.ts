@@ -356,6 +356,14 @@ export function consoleHrefForResource(resourceType: string, physicalId?: string
       return `/cloudfront/functions/function?name=${enc(physicalId.includes(":function/") ? physicalId.split(":function/")[1] : physicalId)}`;
     case "AWS::CloudFront::OriginAccessControl":
       return `/cloudfront/origin-access-controls`;
+    case "AWS::Cognito::UserPool":
+      return `/cognito/user-pools/pool?id=${enc(physicalId)}`;
+    case "AWS::Cognito::UserPoolClient":
+    case "AWS::Cognito::UserPoolGroup":
+    case "AWS::Cognito::UserPoolDomain":
+      return `/cognito/user-pools`;
+    case "AWS::Cognito::IdentityPool":
+      return `/cognito/identity-pools/pool?id=${enc(physicalId)}`;
     case "AWS::CloudFormation::Stack":
       return `/cloudformation/stack?id=${enc(physicalId)}`;
     default:

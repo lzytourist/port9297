@@ -10,7 +10,7 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 
 ## Highlights
 
-- **26 Curated Service Consoles** — Create, browse, test, and manage resources through familiar list views, detail tabs, and creation wizards.
+- **27 Curated Service Consoles** — Create, browse, test, and manage resources through familiar list views, detail tabs, and creation wizards.
 - **Live API Call Log & Code Generator** — Every action in the UI records the underlying SDK calls in a bottom/side split panel and generates ready-to-run **AWS CLI**, **JavaScript (AWS SDK v3)**, and **Python (`boto3`)** snippets alongside redacted request/response JSON.
 - **Built-in Emulator Manager** — Automatically discovers running `aws-emulator` instances in `~/.aws/emulator/<port>/`, lets you switch between isolated instances in one click, or starts and stops managed instances (`--telemetry off`) directly from the browser.
 - **Zero Browser Credential Exposure** — `aws-emulator` regenerates a self-signed CA (`ca.pem`) and SigV4 keys on every run. Port9297 keeps certificates and keys strictly on the local Next.js server (`127.0.0.1`) and never sends them to the browser.
@@ -60,6 +60,7 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 | | **KMS** | Browse AWS managed keys, create and manage customer managed keys, aliases, key rotation, and policies |
 | | **Secrets Manager** | Create, inspect, rotate/update, delete, and restore secrets |
 | | **Certificate Manager (ACM)** | Request DNS-validated public TLS certificates with 1-click Route 53 CNAME validation (automatically issued by `aws-emulator`), import PEM certificates (or generate local self-signed RSA-2048 PEMs in one click), inspect certificate PEMs, and attach certificates to CloudFront |
+| | **Cognito** | Create user pools with app clients, users, groups, resource servers and hosted UI domains; sign in live and inspect the real JWT claims `aws-emulator` issues (with API Gateway JWT authorizer values); create identity pools with auto-created IAM roles and fetch guest or authenticated AWS credentials |
 | **Application Integration** | **API Gateway** | Create and configure HTTP APIs (v2), routes, integrations, stages, and deployments |
 | | **Step Functions** | Create state machines, inspect definitions, start executions, and review execution history |
 | | **SNS** | Create topics, manage subscriptions, and publish messages |

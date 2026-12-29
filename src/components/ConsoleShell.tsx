@@ -176,6 +176,15 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
       },
       { text: "Secrets Manager", href: "/secretsmanager" },
       { text: "Certificate Manager", href: "/acm" },
+      {
+        text: "Cognito",
+        href: "/cognito",
+        pages: [
+          { text: "Dashboard", href: "/cognito" },
+          { text: "User pools", href: "/cognito/user-pools" },
+          { text: "Identity pools", href: "/cognito/identity-pools" },
+        ],
+      },
     ],
   },
   {

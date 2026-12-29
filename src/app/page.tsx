@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "dbInstances" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "hostedZones" | "distributions" | "certificates" | "dataStreams" | "firehoseStreams" | "stacks",
+  "buckets" | "functions" | "tables" | "dbInstances" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "hostedZones" | "distributions" | "certificates" | "userPools" | "identityPools" | "dataStreams" | "firehoseStreams" | "stacks",
   number | null
 >;
 
@@ -155,6 +155,20 @@ const RESOURCES: {
     label: "Certificates",
     href: "/acm",
     hint: "Request DNS-validated or imported SSL/TLS certificates.",
+  },
+  {
+    key: "userPools",
+    service: "Cognito",
+    label: "User pools",
+    href: "/cognito/user-pools",
+    hint: "Sign users in and issue real JWTs.",
+  },
+  {
+    key: "identityPools",
+    service: "Cognito",
+    label: "Identity pools",
+    href: "/cognito/identity-pools",
+    hint: "Exchange identities for AWS credentials.",
   },
   {
     key: "topics",

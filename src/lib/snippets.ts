@@ -50,6 +50,18 @@ export const SERVICE_NAMES: Record<string, { cli: string; jsPackage: string; jsC
   route53: { cli: "route53", jsPackage: "@aws-sdk/client-route-53", jsClient: "Route53Client", boto3: "route53" },
   acm: { cli: "acm", jsPackage: "@aws-sdk/client-acm", jsClient: "ACMClient", boto3: "acm" },
   cloudfront: { cli: "cloudfront", jsPackage: "@aws-sdk/client-cloudfront", jsClient: "CloudFrontClient", boto3: "cloudfront" },
+  "cognito-idp": {
+    cli: "cognito-idp",
+    jsPackage: "@aws-sdk/client-cognito-identity-provider",
+    jsClient: "CognitoIdentityProviderClient",
+    boto3: "cognito-idp",
+  },
+  "cognito-identity": {
+    cli: "cognito-identity",
+    jsPackage: "@aws-sdk/client-cognito-identity",
+    jsClient: "CognitoIdentityClient",
+    boto3: "cognito-identity",
+  },
 };
 
 /**

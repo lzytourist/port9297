@@ -105,6 +105,12 @@ describe("consoleHrefForResource", () => {
     expect(consoleHrefForResource("AWS::CloudFront::OriginAccessControl", "EOAC123")).toBe(
       "/cloudfront/origin-access-controls",
     );
+    expect(consoleHrefForResource("AWS::Cognito::UserPool", "us-east-1_abc")).toBe(
+      "/cognito/user-pools/pool?id=us-east-1_abc",
+    );
+    expect(consoleHrefForResource("AWS::Cognito::IdentityPool", "us-east-1:abc")).toBe(
+      "/cognito/identity-pools/pool?id=us-east-1%3Aabc",
+    );
     expect(consoleHrefForResource("AWS::CloudFormation::Stack", "arn:aws:cloudformation:us-east-1:000000000000:stack/child/uuid")).toContain(
       "/cloudformation/stack?id=",
     );

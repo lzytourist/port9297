@@ -5,6 +5,8 @@ import { ApplicationAutoScalingClient } from "@aws-sdk/client-application-auto-s
 import { AutoScalingClient } from "@aws-sdk/client-auto-scaling";
 import { CloudFormationClient } from "@aws-sdk/client-cloudformation";
 import { CloudFrontClient } from "@aws-sdk/client-cloudfront";
+import { CognitoIdentityClient } from "@aws-sdk/client-cognito-identity";
+import { CognitoIdentityProviderClient } from "@aws-sdk/client-cognito-identity-provider";
 import { CloudWatchClient } from "@aws-sdk/client-cloudwatch";
 import { CloudWatchLogsClient } from "@aws-sdk/client-cloudwatch-logs";
 import { FirehoseClient } from "@aws-sdk/client-firehose";
@@ -77,6 +79,8 @@ const factories = {
   route53: (c: BaseConfig) => new Route53Client(c),
   acm: (c: BaseConfig) => new ACMClient(c),
   cloudfront: (c: BaseConfig) => new CloudFrontClient(c),
+  cognito: (c: BaseConfig) => new CognitoIdentityProviderClient(c),
+  cognitoIdentity: (c: BaseConfig) => new CognitoIdentityClient(c),
 };
 
 export type ServiceId = keyof typeof factories;
@@ -113,6 +117,8 @@ const recordedServiceName: Record<ServiceId, string> = {
   route53: "route53",
   acm: "acm",
   cloudfront: "cloudfront",
+  cognito: "cognito-idp",
+  cognitoIdentity: "cognito-identity",
 };
 
 interface Recordable {
