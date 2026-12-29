@@ -326,6 +326,21 @@ export function consoleHrefForResource(resourceType: string, physicalId?: string
       return `/kinesis/streams`;
     case "AWS::KinesisFirehose::DeliveryStream":
       return `/firehose/stream?name=${enc(physicalId.startsWith("arn:") ? lastAfter(physicalId, "/") : physicalId)}`;
+    case "AWS::ECR::Repository":
+      return `/ecr/repository?name=${enc(physicalId.includes(":repository/") ? physicalId.split(":repository/")[1] : physicalId)}`;
+    case "AWS::ECS::Cluster":
+      return `/ecs/clusters/cluster?name=${enc(physicalId.includes(":cluster/") ? physicalId.split(":cluster/")[1] : physicalId)}`;
+    case "AWS::ECS::TaskDefinition":
+      return `/ecs/task-definitions/revision?id=${enc(physicalId.includes(":task-definition/") ? physicalId.split(":task-definition/")[1] : physicalId)}`;
+    case "AWS::ECS::Service": {
+      if (physicalId.includes(":service/")) {
+        const parts = physicalId.split(":service/")[1].split("/");
+        if (parts.length >= 2 && parts[0] && parts[1]) {
+          return `/ecs/services/service?cluster=${enc(parts[0])}&service=${enc(parts[1])}`;
+        }
+      }
+      return `/ecs`;
+    }
     case "AWS::CloudFormation::Stack":
       return `/cloudformation/stack?id=${enc(physicalId)}`;
     default:

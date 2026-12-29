@@ -45,6 +45,8 @@ export const SERVICE_NAMES: Record<string, { cli: string; jsPackage: string; jsC
   cloudformation: { cli: "cloudformation", jsPackage: "@aws-sdk/client-cloudformation", jsClient: "CloudFormationClient", boto3: "cloudformation" },
   elbv2: { cli: "elbv2", jsPackage: "@aws-sdk/client-elastic-load-balancing-v2", jsClient: "ElasticLoadBalancingV2Client", boto3: "elbv2" },
   autoscaling: { cli: "autoscaling", jsPackage: "@aws-sdk/client-auto-scaling", jsClient: "AutoScalingClient", boto3: "autoscaling" },
+  ecs: { cli: "ecs", jsPackage: "@aws-sdk/client-ecs", jsClient: "ECSClient", boto3: "ecs" },
+  ecr: { cli: "ecr", jsPackage: "@aws-sdk/client-ecr", jsClient: "ECRClient", boto3: "ecr" },
 };
 
 /**

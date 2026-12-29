@@ -168,6 +168,20 @@ describe("cliCommand", () => {
     expect(fhEntry.snippets.javascript).toContain('from "@aws-sdk/client-firehose"');
     expect(fhEntry.snippets.python).toContain('boto3.client("firehose")');
   });
+
+  it("handles Amazon ECR and Amazon ECS commands", () => {
+    expect(cliCommand("ecr", "CreateRepository", { repositoryName: "web/api" })).toBe(
+      "aws ecr create-repository --repository-name web/api",
+    );
+    expect(jsSnippet("ecr", "CreateRepository", { repositoryName: "web/api" })).toContain('from "@aws-sdk/client-ecr"');
+    expect(pythonSnippet("ecr", "CreateRepository", { repositoryName: "web/api" })).toContain('boto3.client("ecr")');
+
+    expect(cliCommand("ecs", "CreateCluster", { clusterName: "prod-cluster" })).toBe(
+      "aws ecs create-cluster --cluster-name prod-cluster",
+    );
+    expect(jsSnippet("ecs", "CreateCluster", { clusterName: "prod-cluster" })).toContain('from "@aws-sdk/client-ecs"');
+    expect(pythonSnippet("ecs", "CreateCluster", { clusterName: "prod-cluster" })).toContain('boto3.client("ecs")');
+  });
 });
 
 describe("SDK snippets", () => {

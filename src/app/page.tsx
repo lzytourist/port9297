@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "dbInstances" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "dataStreams" | "firehoseStreams" | "stacks",
+  "buckets" | "functions" | "tables" | "dbInstances" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "dataStreams" | "firehoseStreams" | "stacks",
   number | null
 >;
 
@@ -64,6 +64,20 @@ const RESOURCES: {
     label: "Functions",
     href: "/lambda",
     hint: "Run code without servers.",
+  },
+  {
+    key: "ecsClusters",
+    service: "ECS",
+    label: "Clusters",
+    href: "/ecs",
+    hint: "Run containerized tasks and services on Fargate.",
+  },
+  {
+    key: "ecrRepositories",
+    service: "ECR",
+    label: "Repositories",
+    href: "/ecr",
+    hint: "Store and tag OCI and Docker container images.",
   },
   {
     key: "dbInstances",

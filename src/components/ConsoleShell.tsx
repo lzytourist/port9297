@@ -59,6 +59,20 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
     ],
   },
   {
+    text: "Containers",
+    items: [
+      { text: "Elastic Container Registry", href: "/ecr" },
+      {
+        text: "Elastic Container Service",
+        href: "/ecs",
+        pages: [
+          { text: "Clusters", href: "/ecs" },
+          { text: "Task definitions", href: "/ecs/task-definitions" },
+        ],
+      },
+    ],
+  },
+  {
     text: "Networking & Content Delivery",
     items: [
       {

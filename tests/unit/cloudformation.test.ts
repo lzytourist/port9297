@@ -74,6 +74,19 @@ describe("consoleHrefForResource", () => {
     expect(
       consoleHrefForResource("AWS::KinesisFirehose::DeliveryStream", "arn:aws:firehose:us-east-1:000000000000:deliverystream/logs-to-s3"),
     ).toBe("/firehose/stream?name=logs-to-s3");
+    expect(consoleHrefForResource("AWS::ECR::Repository", "web/api")).toBe("/ecr/repository?name=web%2Fapi");
+    expect(
+      consoleHrefForResource("AWS::ECR::Repository", "arn:aws:ecr:us-east-1:000000000000:repository/web/api"),
+    ).toBe("/ecr/repository?name=web%2Fapi");
+    expect(
+      consoleHrefForResource("AWS::ECS::Cluster", "arn:aws:ecs:us-east-1:000000000000:cluster/prod-cluster"),
+    ).toBe("/ecs/clusters/cluster?name=prod-cluster");
+    expect(
+      consoleHrefForResource("AWS::ECS::TaskDefinition", "arn:aws:ecs:us-east-1:000000000000:task-definition/web-api:2"),
+    ).toBe("/ecs/task-definitions/revision?id=web-api%3A2");
+    expect(
+      consoleHrefForResource("AWS::ECS::Service", "arn:aws:ecs:us-east-1:000000000000:service/prod-cluster/api-svc"),
+    ).toBe("/ecs/services/service?cluster=prod-cluster&service=api-svc");
     expect(consoleHrefForResource("AWS::CloudFormation::Stack", "arn:aws:cloudformation:us-east-1:000000000000:stack/child/uuid")).toContain(
       "/cloudformation/stack?id=",
     );

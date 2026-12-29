@@ -8,6 +8,8 @@ import { CloudWatchLogsClient } from "@aws-sdk/client-cloudwatch-logs";
 import { FirehoseClient } from "@aws-sdk/client-firehose";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { EC2Client } from "@aws-sdk/client-ec2";
+import { ECRClient } from "@aws-sdk/client-ecr";
+import { ECSClient } from "@aws-sdk/client-ecs";
 import { ElasticLoadBalancingV2Client } from "@aws-sdk/client-elastic-load-balancing-v2";
 import { EventBridgeClient } from "@aws-sdk/client-eventbridge";
 import { IAMClient } from "@aws-sdk/client-iam";
@@ -67,6 +69,8 @@ const factories = {
   cloudformation: (c: BaseConfig) => new CloudFormationClient(c),
   elbv2: (c: BaseConfig) => new ElasticLoadBalancingV2Client(c),
   ec2Autoscaling: (c: BaseConfig) => new AutoScalingClient(c),
+  ecs: (c: BaseConfig) => new ECSClient(c),
+  ecr: (c: BaseConfig) => new ECRClient(c),
 };
 
 export type ServiceId = keyof typeof factories;
@@ -98,6 +102,8 @@ const recordedServiceName: Record<ServiceId, string> = {
   cloudformation: "cloudformation",
   elbv2: "elbv2",
   ec2Autoscaling: "autoscaling",
+  ecs: "ecs",
+  ecr: "ecr",
 };
 
 interface Recordable {
