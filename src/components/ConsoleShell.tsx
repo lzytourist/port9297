@@ -315,6 +315,14 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
       },
     ],
   },
+  {
+    text: "Learning & developer tools",
+    items: [
+      { text: "Guided labs", href: "/labs" },
+      { text: "Generic API console", href: "/api-console" },
+      { text: "State snapshots", href: "/snapshots" },
+    ],
+  },
 ];
 
 const NAV_HREFS = [

@@ -348,6 +348,60 @@ export default function ConsoleHome() {
             header={
               <Header
                 variant="h2"
+                description="Practice real architectures, call any of 400+ AWS APIs, or save and replay emulator state."
+              >
+                Learning &amp; platform tools
+              </Header>
+            }
+          >
+            <ColumnLayout columns={3} variant="text-grid">
+              <div>
+                <Box variant="awsui-key-label">Hands-on exercises</Box>
+                <div>
+                  <ConsoleLink href="/labs">
+                    <Box variant="h3" tagOverride="span">
+                      Guided labs
+                    </Box>
+                  </ConsoleLink>
+                </div>
+                <Box variant="small" display="block" color="text-body-secondary">
+                  Step-by-step cloud architectures with live automatic verification.
+                </Box>
+              </div>
+              <div>
+                <Box variant="awsui-key-label">400+ botocore services</Box>
+                <div>
+                  <ConsoleLink href="/api-console">
+                    <Box variant="h3" tagOverride="span">
+                      Generic API console
+                    </Box>
+                  </ConsoleLink>
+                </div>
+                <Box variant="small" display="block" color="text-body-secondary">
+                  Browse operation docs, generate JSON skeletons, invoke APIs, and inspect the Support Matrix.
+                </Box>
+              </div>
+              <div>
+                <Box variant="awsui-key-label">Save, restore &amp; wipe</Box>
+                <div>
+                  <ConsoleLink href="/snapshots">
+                    <Box variant="h3" tagOverride="span">
+                      State snapshots
+                    </Box>
+                  </ConsoleLink>
+                </div>
+                <Box variant="small" display="block" color="text-body-secondary">
+                  Export emulator resources to JSON, replay them later, or reset a managed emulator in one click.
+                </Box>
+              </div>
+            </ColumnLayout>
+          </Container>
+        )}
+        {port && (
+          <Container
+            header={
+              <Header
+                variant="h2"
                 description="What exists in this emulator now. Everything is lost when it stops."
               >
                 Your resources

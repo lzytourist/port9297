@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Alert from "@cloudscape-design/components/alert";
 import Box from "@cloudscape-design/components/box";
 import Button from "@cloudscape-design/components/button";
@@ -16,6 +17,7 @@ import { useInstance, type EmulatorInstance } from "@/components/InstanceProvide
 import { api, ApiRequestError } from "@/lib/api";
 
 export default function InstancesPage() {
+  const router = useRouter();
   const { instances, instancesLoading, port: activePort, selectPort, refreshInstances } = useInstance();
   const [selected, setSelected] = useState<EmulatorInstance[]>([]);
   const [startOpen, setStartOpen] = useState(false);
@@ -80,6 +82,9 @@ export default function InstancesPage() {
                     onClick={() => current && stop(current)}
                   >
                     Stop
+                  </Button>
+                  <Button onClick={() => router.push("/snapshots")}>
+                    Snapshots &amp; reset
                   </Button>
                   <Button variant="primary" onClick={() => setStartOpen(true)}>
                     Start emulator

@@ -11,6 +11,9 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 ## Highlights
 
 - **35 Curated Service Consoles** — Create, browse, test, and manage resources through familiar list views, detail tabs, and creation wizards.
+- **Generic API Console & Support Matrix (`/api-console`)** — Browse 400+ AWS services from local botocore models, inspect operation docs & generated JSON skeletons, invoke operations live via AWS SDK v3 or AWS CLI v2 (`execFile`), and track `501 NotImplemented` responses.
+- **State Snapshots & 1-Click Emulator Reset (`/snapshots`)** — Export and replay in-memory emulator state (IAM, S3 buckets/objects, DynamoDB tables/items, SSM, Secrets Manager, SQS, SNS, Lambda code ZIPs, EventBridge, Route 53) as portable JSON bundles, or reset a managed emulator in one click.
+- **Guided Labs with Live Verification (`/labs`)** — Five hands-on AWS architecture labs with inline concept notes, CLI hints, and automatic live verification checks against your running emulator.
 - **Live API Call Log & Code Generator** — Every action in the UI records the underlying SDK calls in a bottom/side split panel and generates ready-to-run **AWS CLI**, **JavaScript (AWS SDK v3)**, and **Python (`boto3`)** snippets alongside redacted request/response JSON.
 - **Built-in Emulator Manager** — Automatically discovers running `aws-emulator` instances in `~/.aws/emulator/<port>/`, lets you switch between isolated instances in one click, or starts and stops managed instances (`--telemetry off`) directly from the browser.
 - **Zero Browser Credential Exposure** — `aws-emulator` regenerates a self-signed CA (`ca.pem`) and SigV4 keys on every run. Port9297 keeps certificates and keys strictly on the local Next.js server (`127.0.0.1`) and never sends them to the browser.

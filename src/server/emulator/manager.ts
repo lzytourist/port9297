@@ -143,3 +143,18 @@ export async function stopEmulator(port: number, timeoutMs = 10_000): Promise<vo
   });
   state.delete(port);
 }
+
+/**
+ * Resets a managed emulator by stopping it and starting a clean instance on the same port.
+ * All in-memory state is wiped; credentials and CA are regenerated automatically.
+ */
+export async function resetEmulator(port: number): Promise<{ port: number }> {
+  if (!state.has(port)) {
+    throw new NotManagedError(
+      `The emulator on port ${port} was not started by this console, so it can't be reset here.`,
+    );
+  }
+  await stopEmulator(port);
+  await new Promise((r) => setTimeout(r, 150));
+  return startEmulator(port);
+}
