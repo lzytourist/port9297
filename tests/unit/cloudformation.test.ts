@@ -87,6 +87,12 @@ describe("consoleHrefForResource", () => {
     expect(
       consoleHrefForResource("AWS::ECS::Service", "arn:aws:ecs:us-east-1:000000000000:service/prod-cluster/api-svc"),
     ).toBe("/ecs/services/service?cluster=prod-cluster&service=api-svc");
+    expect(consoleHrefForResource("AWS::Route53::HostedZone", "/hostedzone/ZNQFT8S1DAV4995")).toBe(
+      "/route53/hosted-zones/zone?id=ZNQFT8S1DAV4995",
+    );
+    expect(consoleHrefForResource("AWS::Route53::HealthCheck", "hc-1234")).toBe(
+      "/route53/health-checks/check?id=hc-1234",
+    );
     expect(consoleHrefForResource("AWS::CloudFormation::Stack", "arn:aws:cloudformation:us-east-1:000000000000:stack/child/uuid")).toContain(
       "/cloudformation/stack?id=",
     );

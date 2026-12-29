@@ -18,6 +18,7 @@ import { KMSClient } from "@aws-sdk/client-kms";
 import { LambdaClient } from "@aws-sdk/client-lambda";
 import { RDSClient } from "@aws-sdk/client-rds";
 import { RDSDataClient } from "@aws-sdk/client-rds-data";
+import { Route53Client } from "@aws-sdk/client-route-53";
 import { S3Client } from "@aws-sdk/client-s3";
 import { SchemasClient } from "@aws-sdk/client-schemas";
 import { SecretsManagerClient } from "@aws-sdk/client-secrets-manager";
@@ -71,6 +72,7 @@ const factories = {
   ec2Autoscaling: (c: BaseConfig) => new AutoScalingClient(c),
   ecs: (c: BaseConfig) => new ECSClient(c),
   ecr: (c: BaseConfig) => new ECRClient(c),
+  route53: (c: BaseConfig) => new Route53Client(c),
 };
 
 export type ServiceId = keyof typeof factories;
@@ -104,6 +106,7 @@ const recordedServiceName: Record<ServiceId, string> = {
   ec2Autoscaling: "autoscaling",
   ecs: "ecs",
   ecr: "ecr",
+  route53: "route53",
 };
 
 interface Recordable {

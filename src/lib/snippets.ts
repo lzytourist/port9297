@@ -47,6 +47,7 @@ export const SERVICE_NAMES: Record<string, { cli: string; jsPackage: string; jsC
   autoscaling: { cli: "autoscaling", jsPackage: "@aws-sdk/client-auto-scaling", jsClient: "AutoScalingClient", boto3: "autoscaling" },
   ecs: { cli: "ecs", jsPackage: "@aws-sdk/client-ecs", jsClient: "ECSClient", boto3: "ecs" },
   ecr: { cli: "ecr", jsPackage: "@aws-sdk/client-ecr", jsClient: "ECRClient", boto3: "ecr" },
+  route53: { cli: "route53", jsPackage: "@aws-sdk/client-route-53", jsClient: "Route53Client", boto3: "route53" },
 };
 
 /**

@@ -182,6 +182,14 @@ describe("cliCommand", () => {
     expect(jsSnippet("ecs", "CreateCluster", { clusterName: "prod-cluster" })).toContain('from "@aws-sdk/client-ecs"');
     expect(pythonSnippet("ecs", "CreateCluster", { clusterName: "prod-cluster" })).toContain('boto3.client("ecs")');
   });
+
+  it("handles Route 53 commands", () => {
+    expect(cliCommand("route53", "ListHostedZones", {})).toBe("aws route53 list-hosted-zones");
+    expect(jsSnippet("route53", "CreateHostedZone", { Name: "example.com." })).toContain(
+      'from "@aws-sdk/client-route-53"',
+    );
+    expect(pythonSnippet("route53", "CreateHostedZone", { Name: "example.com." })).toContain('boto3.client("route53")');
+  });
 });
 
 describe("SDK snippets", () => {

@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "dbInstances" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "dataStreams" | "firehoseStreams" | "stacks",
+  "buckets" | "functions" | "tables" | "dbInstances" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "hostedZones" | "dataStreams" | "firehoseStreams" | "stacks",
   number | null
 >;
 
@@ -50,6 +50,13 @@ const RESOURCES: {
     label: "Load balancers",
     href: "/ec2/load-balancers",
     hint: "Distribute traffic across targets.",
+  },
+  {
+    key: "hostedZones",
+    service: "Route 53",
+    label: "Hosted zones",
+    href: "/route53/hosted-zones",
+    hint: "Manage DNS records, routing policies, and health checks.",
   },
   {
     key: "autoScalingGroups",

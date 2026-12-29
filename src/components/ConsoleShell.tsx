@@ -88,6 +88,15 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
           { text: "NAT gateways", href: "/vpc/nat-gateways" },
         ],
       },
+      {
+        text: "Route 53",
+        href: "/route53",
+        pages: [
+          { text: "Dashboard", href: "/route53" },
+          { text: "Hosted zones", href: "/route53/hosted-zones" },
+          { text: "Health checks", href: "/route53/health-checks" },
+        ],
+      },
     ],
   },
   {

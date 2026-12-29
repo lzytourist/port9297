@@ -341,6 +341,13 @@ export function consoleHrefForResource(resourceType: string, physicalId?: string
       }
       return `/ecs`;
     }
+    case "AWS::Route53::HostedZone":
+      return `/route53/hosted-zones/zone?id=${enc(physicalId.replace(/^\/hostedzone\//, ""))}`;
+    case "AWS::Route53::RecordSet":
+    case "AWS::Route53::RecordSetGroup":
+      return `/route53/hosted-zones`;
+    case "AWS::Route53::HealthCheck":
+      return `/route53/health-checks/check?id=${enc(physicalId)}`;
     case "AWS::CloudFormation::Stack":
       return `/cloudformation/stack?id=${enc(physicalId)}`;
     default:
