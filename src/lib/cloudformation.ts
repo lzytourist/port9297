@@ -348,6 +348,14 @@ export function consoleHrefForResource(resourceType: string, physicalId?: string
       return `/route53/hosted-zones`;
     case "AWS::Route53::HealthCheck":
       return `/route53/health-checks/check?id=${enc(physicalId)}`;
+    case "AWS::CertificateManager::Certificate":
+      return `/acm/certificate?arn=${enc(physicalId)}`;
+    case "AWS::CloudFront::Distribution":
+      return `/cloudfront/distributions/distribution?id=${enc(physicalId)}`;
+    case "AWS::CloudFront::Function":
+      return `/cloudfront/functions/function?name=${enc(physicalId.includes(":function/") ? physicalId.split(":function/")[1] : physicalId)}`;
+    case "AWS::CloudFront::OriginAccessControl":
+      return `/cloudfront/origin-access-controls`;
     case "AWS::CloudFormation::Stack":
       return `/cloudformation/stack?id=${enc(physicalId)}`;
     default:

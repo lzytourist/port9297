@@ -10,7 +10,7 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 
 ## Highlights
 
-- **24 Curated Service Consoles** — Create, browse, test, and manage resources through familiar list views, detail tabs, and creation wizards.
+- **26 Curated Service Consoles** — Create, browse, test, and manage resources through familiar list views, detail tabs, and creation wizards.
 - **Live API Call Log & Code Generator** — Every action in the UI records the underlying SDK calls in a bottom/side split panel and generates ready-to-run **AWS CLI**, **JavaScript (AWS SDK v3)**, and **Python (`boto3`)** snippets alongside redacted request/response JSON.
 - **Built-in Emulator Manager** — Automatically discovers running `aws-emulator` instances in `~/.aws/emulator/<port>/`, lets you switch between isolated instances in one click, or starts and stops managed instances (`--telemetry off`) directly from the browser.
 - **Zero Browser Credential Exposure** — `aws-emulator` regenerates a self-signed CA (`ca.pem`) and SigV4 keys on every run. Port9297 keeps certificates and keys strictly on the local Next.js server (`127.0.0.1`) and never sends them to the browser.
@@ -50,7 +50,8 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 | | **Amazon ECS** | Create Fargate clusters with Container Insights metrics, register versioned task definitions with automatic `ecsTaskExecutionRole` and CloudWatch Logs setup, deploy and update Fargate services attached to ALB IP target groups with live ENI task registration, run/stop standalone tasks, and inspect deployments & events |
 | **Networking & Content Delivery** | **Elastic Load Balancing (ALB & NLB)** | Create Application and Network Load Balancers with real local HTTP listeners, configure path/host/method routing rules (forward, fixed response, redirect), register EC2/IP/Lambda targets with health checks, test live ALB HTTP endpoints directly from the UI, and view CloudWatch metrics |
 | | **VPC** | Create VPCs (with the "VPC and more" option), subnets, route tables, internet and NAT gateways, and Elastic IPs |
-| | **Route 53** | Create public and VPC-associated private hosted zones, manage DNS record sets (Simple, Weighted, Latency, Failover, Multivalue, and Alias records pointing to ALBs/NLBs/S3), run live `TestDNSAnswer` resolution checks, and monitor HTTP/HTTPS/TCP endpoints with regional Health Checks and `AWS/Route53` metrics |
+| | **Route 53** | Create public and VPC-associated private hosted zones, manage DNS record sets (Simple, Weighted, Latency, Failover, Multivalue, and Alias records pointing to ALBs/NLBs/CloudFront/S3), run live `TestDNSAnswer` resolution checks, and monitor HTTP/HTTPS/TCP endpoints with regional Health Checks and `AWS/Route53` metrics |
+| | **CloudFront** | Create CDN distributions fronting S3 buckets (with automatic SigV4 Origin Access Control & S3 bucket policies), ALBs, or custom HTTP origins; test live local HTTP edge endpoints (`127.0.0.1:<port>`) with `X-Cache` inspection; write, test, and publish `cloudfront-js-2.0` CloudFront Functions; configure custom SPA error responses, invalidations, ACM certificates, and `AWS/CloudFront` metrics |
 | **Database** | **Aurora & RDS** | Create and manage Aurora PostgreSQL/MySQL clusters (Serverless v2 and provisioned) and standalone PostgreSQL/MySQL/MariaDB DB instances; run live SQL queries in Query Editor via RDS Data API; manage snapshots & restores, DB subnet groups, parameter groups, engine logs, events, and CloudWatch metrics |
 | | **DynamoDB** | Create/configure tables, scan & query items, create/edit/delete items, run PartiQL queries, manage backups, and run S3 imports/exports |
 | **Analytics** | **Kinesis Data Streams** | Create on-demand or provisioned data streams, publish single or demo batch records, inspect shard records in Data Viewer (`TRIM_HORIZON`, `LATEST`, sequence, timestamp), reshard, adjust retention & KMS encryption, toggle enhanced shard metrics, register Enhanced Fan-Out consumers, and edit resource policies |
@@ -58,6 +59,7 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 | **Security, Identity & Compliance** | **IAM** | Manage user groups, users, access keys/credentials, roles, and policies *(with clear notices that the emulator does not enforce IAM policies)* |
 | | **KMS** | Browse AWS managed keys, create and manage customer managed keys, aliases, key rotation, and policies |
 | | **Secrets Manager** | Create, inspect, rotate/update, delete, and restore secrets |
+| | **Certificate Manager (ACM)** | Request DNS-validated public TLS certificates with 1-click Route 53 CNAME validation (automatically issued by `aws-emulator`), import PEM certificates (or generate local self-signed RSA-2048 PEMs in one click), inspect certificate PEMs, and attach certificates to CloudFront |
 | **Application Integration** | **API Gateway** | Create and configure HTTP APIs (v2), routes, integrations, stages, and deployments |
 | | **Step Functions** | Create state machines, inspect definitions, start executions, and review execution history |
 | | **SNS** | Create topics, manage subscriptions, and publish messages |

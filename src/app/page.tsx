@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "dbInstances" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "hostedZones" | "dataStreams" | "firehoseStreams" | "stacks",
+  "buckets" | "functions" | "tables" | "dbInstances" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "hostedZones" | "distributions" | "certificates" | "dataStreams" | "firehoseStreams" | "stacks",
   number | null
 >;
 
@@ -57,6 +57,13 @@ const RESOURCES: {
     label: "Hosted zones",
     href: "/route53/hosted-zones",
     hint: "Manage DNS records, routing policies, and health checks.",
+  },
+  {
+    key: "distributions",
+    service: "CloudFront",
+    label: "Distributions",
+    href: "/cloudfront/distributions",
+    hint: "Deliver S3 and ALB content via a live local HTTP edge and CloudFront Functions.",
   },
   {
     key: "autoScalingGroups",
@@ -141,6 +148,13 @@ const RESOURCES: {
     label: "Secrets",
     href: "/secretsmanager",
     hint: "Passwords and keys your code reads.",
+  },
+  {
+    key: "certificates",
+    service: "Certificate Manager",
+    label: "Certificates",
+    href: "/acm",
+    hint: "Request DNS-validated or imported SSL/TLS certificates.",
   },
   {
     key: "topics",

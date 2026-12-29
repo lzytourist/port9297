@@ -93,6 +93,18 @@ describe("consoleHrefForResource", () => {
     expect(consoleHrefForResource("AWS::Route53::HealthCheck", "hc-1234")).toBe(
       "/route53/health-checks/check?id=hc-1234",
     );
+    expect(
+      consoleHrefForResource("AWS::CertificateManager::Certificate", "arn:aws:acm:us-east-1:000000000000:certificate/c1"),
+    ).toBe("/acm/certificate?arn=arn%3Aaws%3Aacm%3Aus-east-1%3A000000000000%3Acertificate%2Fc1");
+    expect(consoleHrefForResource("AWS::CloudFront::Distribution", "E1234567890")).toBe(
+      "/cloudfront/distributions/distribution?id=E1234567890",
+    );
+    expect(
+      consoleHrefForResource("AWS::CloudFront::Function", "arn:aws:cloudfront::000000000000:function/add-hdr"),
+    ).toBe("/cloudfront/functions/function?name=add-hdr");
+    expect(consoleHrefForResource("AWS::CloudFront::OriginAccessControl", "EOAC123")).toBe(
+      "/cloudfront/origin-access-controls",
+    );
     expect(consoleHrefForResource("AWS::CloudFormation::Stack", "arn:aws:cloudformation:us-east-1:000000000000:stack/child/uuid")).toContain(
       "/cloudformation/stack?id=",
     );

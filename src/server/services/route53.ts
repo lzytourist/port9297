@@ -50,8 +50,10 @@ import {
   type RoutingPolicy,
   type TagPair,
 } from "@/lib/route53";
+import { CLOUDFRONT_HOSTED_ZONE_ID } from "@/lib/cloudfront";
 import { getClient } from "@/server/aws/clients";
 import { HttpError } from "@/server/http";
+import { listDistributions } from "@/server/services/cloudfront";
 import type { MetricSeries } from "@/server/services/dynamodb-extras";
 import { listBuckets, type Target } from "@/server/services/s3";
 
@@ -439,11 +441,12 @@ export async function deleteRecords(
 }
 
 export async function listAliasTargets(t: Target): Promise<AliasTargetCandidate[]> {
-  const [lbsRes, buckets] = await Promise.all([
+  const [lbsRes, buckets, distributions] = await Promise.all([
     getClient("elbv2", t.port, t.region)
       .then((c) => c.send(new DescribeLoadBalancersCommand({})))
       .catch(() => ({ LoadBalancers: [] })),
     listBuckets(t).catch(() => []),
+    listDistributions(t).catch(() => []),
   ]);
 
   const out: AliasTargetCandidate[] = [];
@@ -456,6 +459,16 @@ export async function listAliasTargets(t: Target): Promise<AliasTargetCandidate[
       dnsName: lb.DNSName,
       hostedZoneId: lb.CanonicalHostedZoneId || (isNlb ? "Z26RNL4JYFTOTI" : "Z35SXDOTRQ7X7K"),
       description: `${lb.DNSName} · ${lb.Scheme ?? ""}`,
+    });
+  }
+  for (const d of distributions) {
+    if (!d.domainName) continue;
+    out.push({
+      kind: "cloudfront",
+      label: `CloudFront: ${d.comment || d.id}`,
+      dnsName: d.domainName,
+      hostedZoneId: CLOUDFRONT_HOSTED_ZONE_ID,
+      description: d.aliases.length ? `${d.domainName} · ${d.aliases.join(", ")}` : d.domainName,
     });
   }
   for (const b of buckets) {

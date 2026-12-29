@@ -206,6 +206,28 @@ describe("SDK snippets", () => {
     );
   });
 
+  it("handles ACM and CloudFront commands including file blobs and outfile", () => {
+    expect(
+      cliCommand("acm", "ImportCertificate", {
+        Certificate: { __blob: true },
+        PrivateKey: { __blob: true },
+      }),
+    ).toBe("aws acm import-certificate --certificate fileb://certificate.pem --private-key fileb://private-key.pem");
+    expect(cliCommand("cloudfront", "GetFunction", { Name: "add-hdr", Stage: "LIVE" })).toBe(
+      "aws cloudfront get-function --name add-hdr --stage LIVE function.js",
+    );
+    expect(
+      cliCommand("cloudfront", "CreateFunction", {
+        Name: "add-hdr",
+        FunctionCode: { __blob: true },
+      }),
+    ).toBe("aws cloudfront create-function --name add-hdr --function-code fileb://function.js");
+    expect(jsSnippet("acm", "RequestCertificate", { DomainName: "cdn.example.com" })).toContain(
+      'from "@aws-sdk/client-acm"',
+    );
+    expect(pythonSnippet("cloudfront", "ListDistributions", {})).toContain('boto3.client("cloudfront")');
+  });
+
   it("writes boto3 code", () => {
     expect(pythonSnippet("s3", "ListObjectsV2", { Bucket: "demo", MaxKeys: 10 })).toBe(
       [

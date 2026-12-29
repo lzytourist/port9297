@@ -97,6 +97,16 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
           { text: "Health checks", href: "/route53/health-checks" },
         ],
       },
+      {
+        text: "CloudFront",
+        href: "/cloudfront",
+        pages: [
+          { text: "Dashboard", href: "/cloudfront" },
+          { text: "Distributions", href: "/cloudfront/distributions" },
+          { text: "Functions", href: "/cloudfront/functions" },
+          { text: "Origin access", href: "/cloudfront/origin-access-controls" },
+        ],
+      },
     ],
   },
   {
@@ -165,6 +175,7 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
         ],
       },
       { text: "Secrets Manager", href: "/secretsmanager" },
+      { text: "Certificate Manager", href: "/acm" },
     ],
   },
   {

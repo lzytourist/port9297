@@ -48,6 +48,8 @@ export const SERVICE_NAMES: Record<string, { cli: string; jsPackage: string; jsC
   ecs: { cli: "ecs", jsPackage: "@aws-sdk/client-ecs", jsClient: "ECSClient", boto3: "ecs" },
   ecr: { cli: "ecr", jsPackage: "@aws-sdk/client-ecr", jsClient: "ECRClient", boto3: "ecr" },
   route53: { cli: "route53", jsPackage: "@aws-sdk/client-route-53", jsClient: "Route53Client", boto3: "route53" },
+  acm: { cli: "acm", jsPackage: "@aws-sdk/client-acm", jsClient: "ACMClient", boto3: "acm" },
+  cloudfront: { cli: "cloudfront", jsPackage: "@aws-sdk/client-cloudfront", jsClient: "CloudFrontClient", boto3: "cloudfront" },
 };
 
 /**
@@ -76,6 +78,7 @@ export function shellQuote(value: string): string {
 const OUTFILE: Record<string, string> = {
   "s3api get-object": "downloaded-file",
   "lambda invoke": "response.json",
+  "cloudfront get-function": "function.js",
 };
 
 /** CLI wording for binary parameters, by `service operation param`. */
@@ -84,6 +87,12 @@ const BLOB_ARGS: Record<string, string> = {
   "s3api upload-part Body": "--body ./part-file",
   "lambda create-function Code.ZipFile": "--zip-file fileb://function.zip",
   "lambda update-function-code ZipFile": "--zip-file fileb://function.zip",
+  "acm import-certificate Certificate": "--certificate fileb://certificate.pem",
+  "acm import-certificate PrivateKey": "--private-key fileb://private-key.pem",
+  "acm import-certificate CertificateChain": "--certificate-chain fileb://chain.pem",
+  "cloudfront create-function FunctionCode": "--function-code fileb://function.js",
+  "cloudfront update-function FunctionCode": "--function-code fileb://function.js",
+  "cloudfront test-function EventObject": "--event-object fileb://event.json",
 };
 
 export function cliCommand(service: string, operation: string, input: Record<string, unknown>): string {

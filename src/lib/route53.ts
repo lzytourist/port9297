@@ -75,7 +75,7 @@ export interface HostedZoneDetails extends HostedZoneSummary {
 }
 
 export interface AliasTargetCandidate {
-  kind: "alb" | "nlb" | "s3";
+  kind: "alb" | "nlb" | "cloudfront" | "s3";
   label: string;
   dnsName: string;
   hostedZoneId: string;

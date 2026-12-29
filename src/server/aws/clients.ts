@@ -1,8 +1,10 @@
 import "server-only";
 import https from "node:https";
+import { ACMClient } from "@aws-sdk/client-acm";
 import { ApplicationAutoScalingClient } from "@aws-sdk/client-application-auto-scaling";
 import { AutoScalingClient } from "@aws-sdk/client-auto-scaling";
 import { CloudFormationClient } from "@aws-sdk/client-cloudformation";
+import { CloudFrontClient } from "@aws-sdk/client-cloudfront";
 import { CloudWatchClient } from "@aws-sdk/client-cloudwatch";
 import { CloudWatchLogsClient } from "@aws-sdk/client-cloudwatch-logs";
 import { FirehoseClient } from "@aws-sdk/client-firehose";
@@ -73,6 +75,8 @@ const factories = {
   ecs: (c: BaseConfig) => new ECSClient(c),
   ecr: (c: BaseConfig) => new ECRClient(c),
   route53: (c: BaseConfig) => new Route53Client(c),
+  acm: (c: BaseConfig) => new ACMClient(c),
+  cloudfront: (c: BaseConfig) => new CloudFrontClient(c),
 };
 
 export type ServiceId = keyof typeof factories;
@@ -107,6 +111,8 @@ const recordedServiceName: Record<ServiceId, string> = {
   ecs: "ecs",
   ecr: "ecr",
   route53: "route53",
+  acm: "acm",
+  cloudfront: "cloudfront",
 };
 
 interface Recordable {
