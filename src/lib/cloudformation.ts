@@ -385,6 +385,16 @@ export function consoleHrefForResource(resourceType: string, physicalId?: string
       return `/config`;
     case "AWS::Config::StoredQuery":
       return `/config/advanced-queries`;
+    case "AWS::SES::EmailIdentity":
+      return `/ses/identities/identity?identity=${enc(physicalId)}`;
+    case "AWS::SES::Template":
+      return `/ses/templates`;
+    case "AWS::SES::ConfigurationSet":
+      return `/ses/configuration-sets/set?name=${enc(physicalId)}`;
+    case "AWS::SES::ConfigurationSetEventDestination":
+      return `/ses/configuration-sets`;
+    case "AWS::SES::ContactList":
+      return `/ses/contact-lists`;
     case "AWS::CloudFormation::Stack":
       return `/cloudformation/stack?id=${enc(physicalId)}`;
     default:

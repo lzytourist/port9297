@@ -10,7 +10,7 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 
 ## Highlights
 
-- **30 Curated Service Consoles** — Create, browse, test, and manage resources through familiar list views, detail tabs, and creation wizards.
+- **31 Curated Service Consoles** — Create, browse, test, and manage resources through familiar list views, detail tabs, and creation wizards.
 - **Live API Call Log & Code Generator** — Every action in the UI records the underlying SDK calls in a bottom/side split panel and generates ready-to-run **AWS CLI**, **JavaScript (AWS SDK v3)**, and **Python (`boto3`)** snippets alongside redacted request/response JSON.
 - **Built-in Emulator Manager** — Automatically discovers running `aws-emulator` instances in `~/.aws/emulator/<port>/`, lets you switch between isolated instances in one click, or starts and stops managed instances (`--telemetry off`) directly from the browser.
 - **Zero Browser Credential Exposure** — `aws-emulator` regenerates a self-signed CA (`ca.pem`) and SigV4 keys on every run. Port9297 keeps certificates and keys strictly on the local Next.js server (`127.0.0.1`) and never sends them to the browser.
@@ -67,6 +67,7 @@ Built with the [Cloudscape Design System](https://cloudscape.design/), it mirror
 | | **SNS** | Create topics, manage subscriptions, and publish messages |
 | | **SQS** | Create standard/FIFO queues, configure dead-letter queues, send, poll, and purge messages |
 | | **EventBridge** | Manage event buses, rules, targets, event archives, and replays |
+| **Customer Engagement** | **Simple Email Service (SES)** | Exit the sandbox in one click, verify domains with 1-click Route 53 Easy DKIM CNAME publishing, create and live-render email templates (MIME output), configure configuration sets with SNS/EventBridge/Firehose event destinations, send formatted or templated test emails, and manage suppression lists and contact lists |
 | **Management & Governance** | **CloudFormation** | Provision and update stacks from YAML/JSON templates (starter templates, inline editor, file upload, or S3 URL); inspect events, outputs, parameters, templates, and resources with direct cross-console links; preview and execute Change Sets; run property-level Drift Detection; manage stack policies, termination protection, and cross-stack Exports |
 | | **CloudWatch** | Browse and graph metrics (math, Metrics Insights queries, anomaly detection bands); create metric, composite, and log alarms that really change state; mute rules; dashboards with drag-and-resize widgets; metric streams; Contributor Insights rules |
 | | **CloudWatch Logs** | Browse log groups, log streams, and events; run Logs Insights queries and stream events with Live Tail |

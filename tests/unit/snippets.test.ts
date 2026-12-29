@@ -276,6 +276,18 @@ describe("SDK snippets", () => {
     expect(pythonSnippet("configservice", "DescribeConfigRules", {})).toContain('boto3.client("config")');
   });
 
+  it("handles SES v2 commands", () => {
+    expect(cliCommand("sesv2", "CreateEmailIdentity", { EmailIdentity: "mail.example.com" })).toBe(
+      "aws sesv2 create-email-identity --email-identity mail.example.com",
+    );
+    expect(jsSnippet("sesv2", "SendEmail", { FromEmailAddress: "a@example.com" })).toContain(
+      'from "@aws-sdk/client-sesv2"',
+    );
+    expect(pythonSnippet("sesv2", "TestRenderEmailTemplate", { TemplateName: "welcome" })).toContain(
+      'boto3.client("sesv2")',
+    );
+  });
+
   it("writes boto3 code", () => {
     expect(pythonSnippet("s3", "ListObjectsV2", { Bucket: "demo", MaxKeys: 10 })).toBe(
       [

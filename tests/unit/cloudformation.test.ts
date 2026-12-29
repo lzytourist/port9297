@@ -129,6 +129,17 @@ describe("consoleHrefForResource", () => {
     expect(consoleHrefForResource("AWS::Config::ConfigRule", "s3-ver")).toBe("/config/rules/rule?name=s3-ver");
     expect(consoleHrefForResource("AWS::Config::ConfigurationRecorder", "default")).toBe("/config");
     expect(consoleHrefForResource("AWS::Config::StoredQuery", "q1")).toBe("/config/advanced-queries");
+    expect(consoleHrefForResource("AWS::SES::EmailIdentity", "mail.example.com")).toBe(
+      "/ses/identities/identity?identity=mail.example.com",
+    );
+    expect(consoleHrefForResource("AWS::SES::Template", "welcome-user")).toBe("/ses/templates");
+    expect(consoleHrefForResource("AWS::SES::ConfigurationSet", "prod-events")).toBe(
+      "/ses/configuration-sets/set?name=prod-events",
+    );
+    expect(consoleHrefForResource("AWS::SES::ConfigurationSetEventDestination", "sns-dest")).toBe(
+      "/ses/configuration-sets",
+    );
+    expect(consoleHrefForResource("AWS::SES::ContactList", "newsletter")).toBe("/ses/contact-lists");
     expect(consoleHrefForResource("AWS::CloudFormation::Stack", "arn:aws:cloudformation:us-east-1:000000000000:stack/child/uuid")).toContain(
       "/cloudformation/stack?id=",
     );

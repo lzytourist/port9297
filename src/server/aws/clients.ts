@@ -29,6 +29,7 @@ import { Route53Client } from "@aws-sdk/client-route-53";
 import { S3Client } from "@aws-sdk/client-s3";
 import { SchemasClient } from "@aws-sdk/client-schemas";
 import { SecretsManagerClient } from "@aws-sdk/client-secrets-manager";
+import { SESv2Client } from "@aws-sdk/client-sesv2";
 import { SNSClient } from "@aws-sdk/client-sns";
 import { SQSClient } from "@aws-sdk/client-sqs";
 import { SSMClient } from "@aws-sdk/client-ssm";
@@ -87,6 +88,7 @@ const factories = {
   elasticache: (c: BaseConfig) => new ElastiCacheClient(c),
   cloudtrail: (c: BaseConfig) => new CloudTrailClient(c),
   config: (c: BaseConfig) => new ConfigServiceClient(c),
+  sesv2: (c: BaseConfig) => new SESv2Client(c),
 };
 
 export type ServiceId = keyof typeof factories;
@@ -128,6 +130,7 @@ const recordedServiceName: Record<ServiceId, string> = {
   elasticache: "elasticache",
   cloudtrail: "cloudtrail",
   config: "configservice",
+  sesv2: "sesv2",
 };
 
 interface Recordable {

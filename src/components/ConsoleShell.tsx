@@ -226,6 +226,23 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
     ],
   },
   {
+    text: "Customer engagement",
+    items: [
+      {
+        text: "Simple Email Service",
+        href: "/ses",
+        pages: [
+          { text: "Account dashboard", href: "/ses" },
+          { text: "Identities", href: "/ses/identities" },
+          { text: "Email templates", href: "/ses/templates" },
+          { text: "Configuration sets", href: "/ses/configuration-sets" },
+          { text: "Suppression list", href: "/ses/suppression-list" },
+          { text: "Contact lists", href: "/ses/contact-lists" },
+        ],
+      },
+    ],
+  },
+  {
     text: "Management and governance",
     items: [
       {

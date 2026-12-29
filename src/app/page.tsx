@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "dbInstances" | "caches" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "hostedZones" | "distributions" | "certificates" | "userPools" | "identityPools" | "dataStreams" | "firehoseStreams" | "stacks" | "trails" | "configRules",
+  "buckets" | "functions" | "tables" | "dbInstances" | "caches" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "hostedZones" | "distributions" | "certificates" | "userPools" | "identityPools" | "dataStreams" | "firehoseStreams" | "stacks" | "trails" | "configRules" | "emailIdentities",
   number | null
 >;
 
@@ -211,6 +211,13 @@ const RESOURCES: {
     label: "Rules on the default bus",
     href: "/events/rules",
     hint: "Route events to targets, or run on a schedule.",
+  },
+  {
+    key: "emailIdentities",
+    service: "Simple Email Service",
+    label: "Identities",
+    href: "/ses/identities",
+    hint: "Verify domains with Route 53 Easy DKIM, render templates, and send test emails.",
   },
   {
     key: "stacks",

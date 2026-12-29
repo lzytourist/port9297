@@ -80,6 +80,12 @@ export const SERVICE_NAMES: Record<string, { cli: string; jsPackage: string; jsC
     jsClient: "ConfigServiceClient",
     boto3: "config",
   },
+  sesv2: {
+    cli: "sesv2",
+    jsPackage: "@aws-sdk/client-sesv2",
+    jsClient: "SESv2Client",
+    boto3: "sesv2",
+  },
 };
 
 /**
