@@ -30,13 +30,14 @@ import { countConfigRules } from "@/server/services/aws-config";
 import { countIdentities } from "@/server/services/ses";
 import { countWorkGroups } from "@/server/services/athena";
 import { countGlueTables } from "@/server/services/glue";
+import { countPipes, countSchedules } from "@/server/services/scheduler-pipes";
 
 /** Counts resources in each service. A service that fails shows as null instead of failing the page. */
 export const GET = route(async (request) => {
   const t = targetOf(request);
   const count = (p: Promise<{ length: number } | number>) =>
     p.then((v) => (typeof v === "number" ? v : v.length)).catch(() => null);
-  const [buckets, functions, tables, dbInstances, caches, users, roles, logGroups, queues, topics, secrets, parameters, rules, apis, stateMachines, keys, instances, loadBalancers, autoScalingGroups, ecsClusters, ecrRepositories, hostedZones, distributions, certificates, userPools, identityPools, dataStreams, firehoseStreams, stacks, trails, configRules, emailIdentities, athenaWorkgroups, glueTables] = await Promise.all([
+  const [buckets, functions, tables, dbInstances, caches, users, roles, logGroups, queues, topics, secrets, parameters, rules, apis, stateMachines, keys, instances, loadBalancers, autoScalingGroups, ecsClusters, ecrRepositories, hostedZones, distributions, certificates, userPools, identityPools, dataStreams, firehoseStreams, stacks, trails, configRules, emailIdentities, athenaWorkgroups, glueTables, schedules, pipes] = await Promise.all([
     count(listBuckets(t)),
     count(listFunctions(t)),
     count(countTables(t)),
@@ -71,6 +72,8 @@ export const GET = route(async (request) => {
     count(countIdentities(t)),
     count(countWorkGroups(t)),
     count(countGlueTables(t)),
+    count(countSchedules(t)),
+    count(countPipes(t)),
   ]);
-  return Response.json({ buckets, functions, tables, dbInstances, caches, users, roles, logGroups, queues, topics, secrets, parameters, rules, apis, stateMachines, keys, instances, loadBalancers, autoScalingGroups, ecsClusters, ecrRepositories, hostedZones, distributions, certificates, userPools, identityPools, dataStreams, firehoseStreams, stacks, trails, configRules, emailIdentities, athenaWorkgroups, glueTables });
+  return Response.json({ buckets, functions, tables, dbInstances, caches, users, roles, logGroups, queues, topics, secrets, parameters, rules, apis, stateMachines, keys, instances, loadBalancers, autoScalingGroups, ecsClusters, ecrRepositories, hostedZones, distributions, certificates, userPools, identityPools, dataStreams, firehoseStreams, stacks, trails, configRules, emailIdentities, athenaWorkgroups, glueTables, schedules, pipes });
 });

@@ -240,6 +240,9 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
         pages: [
           { text: "Event buses", href: "/events/buses" },
           { text: "Rules", href: "/events/rules" },
+          { text: "Schedules", href: "/events/schedules" },
+          { text: "Schedule groups", href: "/events/schedule-groups" },
+          { text: "Pipes", href: "/events/pipes" },
           { text: "Archives", href: "/events/archives" },
           { text: "Replays", href: "/events/replays" },
         ],

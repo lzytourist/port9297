@@ -306,6 +306,18 @@ describe("SDK snippets", () => {
     expect(pythonSnippet("glue", "StartCrawler", { Name: "c1" })).toContain('boto3.client("glue")');
   });
 
+  it("handles EventBridge Scheduler and Pipes commands", () => {
+    expect(cliCommand("scheduler", "CreateSchedule", { Name: "s1", GroupName: "default" })).toBe(
+      "aws scheduler create-schedule --name s1 --group-name default",
+    );
+    expect(jsSnippet("scheduler", "ListSchedules", {})).toContain('from "@aws-sdk/client-scheduler"');
+    expect(pythonSnippet("scheduler", "ListScheduleGroups", {})).toContain('boto3.client("scheduler")');
+
+    expect(cliCommand("pipes", "DescribePipe", { Name: "p1" })).toBe("aws pipes describe-pipe --name p1");
+    expect(jsSnippet("pipes", "CreatePipe", { Name: "p1" })).toContain('from "@aws-sdk/client-pipes"');
+    expect(pythonSnippet("pipes", "ListPipes", {})).toContain('boto3.client("pipes")');
+  });
+
   it("writes boto3 code", () => {
     expect(pythonSnippet("s3", "ListObjectsV2", { Bucket: "demo", MaxKeys: 10 })).toBe(
       [

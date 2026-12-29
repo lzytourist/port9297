@@ -26,10 +26,12 @@ import { IAMClient } from "@aws-sdk/client-iam";
 import { KinesisClient } from "@aws-sdk/client-kinesis";
 import { KMSClient } from "@aws-sdk/client-kms";
 import { LambdaClient } from "@aws-sdk/client-lambda";
+import { PipesClient } from "@aws-sdk/client-pipes";
 import { RDSClient } from "@aws-sdk/client-rds";
 import { RDSDataClient } from "@aws-sdk/client-rds-data";
 import { Route53Client } from "@aws-sdk/client-route-53";
 import { S3Client } from "@aws-sdk/client-s3";
+import { SchedulerClient } from "@aws-sdk/client-scheduler";
 import { SchemasClient } from "@aws-sdk/client-schemas";
 import { SecretsManagerClient } from "@aws-sdk/client-secrets-manager";
 import { SESv2Client } from "@aws-sdk/client-sesv2";
@@ -95,6 +97,8 @@ const factories = {
   // The SDK defaults Athena to restJson; the emulator speaks AWS JSON 1.1 (x-amz-target).
   athena: (c: BaseConfig) => new AthenaClient({ ...c, protocol: AwsJson1_1Protocol }),
   glue: (c: BaseConfig) => new GlueClient(c),
+  scheduler: (c: BaseConfig) => new SchedulerClient(c),
+  pipes: (c: BaseConfig) => new PipesClient(c),
 };
 
 export type ServiceId = keyof typeof factories;
@@ -139,6 +143,8 @@ const recordedServiceName: Record<ServiceId, string> = {
   sesv2: "sesv2",
   athena: "athena",
   glue: "glue",
+  scheduler: "scheduler",
+  pipes: "pipes",
 };
 
 interface Recordable {

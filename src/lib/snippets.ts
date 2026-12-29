@@ -98,6 +98,18 @@ export const SERVICE_NAMES: Record<string, { cli: string; jsPackage: string; jsC
     jsClient: "GlueClient",
     boto3: "glue",
   },
+  scheduler: {
+    cli: "scheduler",
+    jsPackage: "@aws-sdk/client-scheduler",
+    jsClient: "SchedulerClient",
+    boto3: "scheduler",
+  },
+  pipes: {
+    cli: "pipes",
+    jsPackage: "@aws-sdk/client-pipes",
+    jsClient: "PipesClient",
+    boto3: "pipes",
+  },
 };
 
 /**

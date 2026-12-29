@@ -149,6 +149,11 @@ describe("consoleHrefForResource", () => {
     expect(consoleHrefForResource("AWS::Glue::Partition", "2026-12")).toBe("/glue/tables");
     expect(consoleHrefForResource("AWS::Glue::Crawler", "events-crawler")).toBe("/glue/crawlers");
     expect(consoleHrefForResource("AWS::Glue::Job", "etl-1")).toBe("/glue/jobs");
+    expect(consoleHrefForResource("AWS::Scheduler::Schedule", "s1")).toBe("/events/schedules");
+    expect(consoleHrefForResource("AWS::Scheduler::ScheduleGroup", "ops")).toBe("/events/schedule-groups");
+    expect(
+      consoleHrefForResource("AWS::Pipes::Pipe", "arn:aws:pipes:us-east-1:000000000000:pipe/orders-pipe"),
+    ).toBe("/events/pipes/pipe?name=orders-pipe");
     expect(consoleHrefForResource("AWS::CloudFormation::Stack", "arn:aws:cloudformation:us-east-1:000000000000:stack/child/uuid")).toContain(
       "/cloudformation/stack?id=",
     );

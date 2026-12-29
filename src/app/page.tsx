@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "dbInstances" | "caches" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "hostedZones" | "distributions" | "certificates" | "userPools" | "identityPools" | "dataStreams" | "firehoseStreams" | "stacks" | "trails" | "configRules" | "emailIdentities" | "athenaWorkgroups" | "glueTables",
+  "buckets" | "functions" | "tables" | "dbInstances" | "caches" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "hostedZones" | "distributions" | "certificates" | "userPools" | "identityPools" | "dataStreams" | "firehoseStreams" | "stacks" | "trails" | "configRules" | "emailIdentities" | "athenaWorkgroups" | "glueTables" | "schedules" | "pipes",
   number | null
 >;
 
@@ -225,6 +225,20 @@ const RESOURCES: {
     label: "Rules on the default bus",
     href: "/events/rules",
     hint: "Route events to targets, or run on a schedule.",
+  },
+  {
+    key: "schedules",
+    service: "EventBridge Scheduler",
+    label: "Schedules",
+    href: "/events/schedules",
+    hint: "One-time (at), rate, and cron schedules with live target delivery.",
+  },
+  {
+    key: "pipes",
+    service: "EventBridge Pipes",
+    label: "Pipes",
+    href: "/events/pipes",
+    hint: "Connect SQS, Kinesis, and DynamoDB Streams to targets with Lambda enrichment.",
   },
   {
     key: "emailIdentities",

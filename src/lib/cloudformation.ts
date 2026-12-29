@@ -411,6 +411,12 @@ export function consoleHrefForResource(resourceType: string, physicalId?: string
       return `/glue/crawlers`;
     case "AWS::Glue::Job":
       return `/glue/jobs`;
+    case "AWS::Scheduler::Schedule":
+      return `/events/schedules`;
+    case "AWS::Scheduler::ScheduleGroup":
+      return `/events/schedule-groups`;
+    case "AWS::Pipes::Pipe":
+      return `/events/pipes/pipe?name=${enc(physicalId.includes(":pipe/") ? physicalId.split(":pipe/")[1] : physicalId)}`;
     case "AWS::CloudFormation::Stack":
       return `/cloudformation/stack?id=${enc(physicalId)}`;
     default:
