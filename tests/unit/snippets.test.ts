@@ -249,6 +249,19 @@ describe("SDK snippets", () => {
     );
   });
 
+  it("handles ElastiCache commands", () => {
+    expect(
+      cliCommand("elasticache", "CreateReplicationGroup", {
+        ReplicationGroupId: "app-valkey",
+        Engine: "valkey",
+      }),
+    ).toBe("aws elasticache create-replication-group --replication-group-id app-valkey --engine valkey");
+    expect(jsSnippet("elasticache", "CreateReplicationGroup", { ReplicationGroupId: "app-valkey" })).toContain(
+      'from "@aws-sdk/client-elasticache"',
+    );
+    expect(pythonSnippet("elasticache", "DescribeReplicationGroups", {})).toContain('boto3.client("elasticache")');
+  });
+
   it("writes boto3 code", () => {
     expect(pythonSnippet("s3", "ListObjectsV2", { Bucket: "demo", MaxKeys: 10 })).toBe(
       [

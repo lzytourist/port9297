@@ -111,6 +111,17 @@ describe("consoleHrefForResource", () => {
     expect(consoleHrefForResource("AWS::Cognito::IdentityPool", "us-east-1:abc")).toBe(
       "/cognito/identity-pools/pool?id=us-east-1%3Aabc",
     );
+    expect(consoleHrefForResource("AWS::ElastiCache::ReplicationGroup", "app-valkey")).toBe(
+      "/elasticache/caches/cache?kind=replication-group&id=app-valkey",
+    );
+    expect(consoleHrefForResource("AWS::ElastiCache::ServerlessCache", "app-svl")).toBe(
+      "/elasticache/caches/cache?kind=serverless&id=app-svl",
+    );
+    expect(consoleHrefForResource("AWS::ElastiCache::CacheCluster", "mc-1")).toBe(
+      "/elasticache/caches/cache?kind=cache-cluster&id=mc-1",
+    );
+    expect(consoleHrefForResource("AWS::ElastiCache::SubnetGroup", "sg-1")).toBe("/elasticache/subnet-groups");
+    expect(consoleHrefForResource("AWS::ElastiCache::ParameterGroup", "pg-1")).toBe("/elasticache/parameter-groups");
     expect(consoleHrefForResource("AWS::CloudFormation::Stack", "arn:aws:cloudformation:us-east-1:000000000000:stack/child/uuid")).toContain(
       "/cloudformation/stack?id=",
     );

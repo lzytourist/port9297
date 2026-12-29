@@ -15,6 +15,7 @@ import { EC2Client } from "@aws-sdk/client-ec2";
 import { ECRClient } from "@aws-sdk/client-ecr";
 import { ECSClient } from "@aws-sdk/client-ecs";
 import { ElasticLoadBalancingV2Client } from "@aws-sdk/client-elastic-load-balancing-v2";
+import { ElastiCacheClient } from "@aws-sdk/client-elasticache";
 import { EventBridgeClient } from "@aws-sdk/client-eventbridge";
 import { IAMClient } from "@aws-sdk/client-iam";
 import { KinesisClient } from "@aws-sdk/client-kinesis";
@@ -81,6 +82,7 @@ const factories = {
   cloudfront: (c: BaseConfig) => new CloudFrontClient(c),
   cognito: (c: BaseConfig) => new CognitoIdentityProviderClient(c),
   cognitoIdentity: (c: BaseConfig) => new CognitoIdentityClient(c),
+  elasticache: (c: BaseConfig) => new ElastiCacheClient(c),
 };
 
 export type ServiceId = keyof typeof factories;
@@ -119,6 +121,7 @@ const recordedServiceName: Record<ServiceId, string> = {
   cloudfront: "cloudfront",
   cognito: "cognito-idp",
   cognitoIdentity: "cognito-identity",
+  elasticache: "elasticache",
 };
 
 interface Recordable {

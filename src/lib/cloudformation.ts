@@ -364,6 +364,16 @@ export function consoleHrefForResource(resourceType: string, physicalId?: string
       return `/cognito/user-pools`;
     case "AWS::Cognito::IdentityPool":
       return `/cognito/identity-pools/pool?id=${enc(physicalId)}`;
+    case "AWS::ElastiCache::ReplicationGroup":
+      return `/elasticache/caches/cache?kind=replication-group&id=${enc(physicalId)}`;
+    case "AWS::ElastiCache::ServerlessCache":
+      return `/elasticache/caches/cache?kind=serverless&id=${enc(physicalId)}`;
+    case "AWS::ElastiCache::CacheCluster":
+      return `/elasticache/caches/cache?kind=cache-cluster&id=${enc(physicalId)}`;
+    case "AWS::ElastiCache::SubnetGroup":
+      return `/elasticache/subnet-groups`;
+    case "AWS::ElastiCache::ParameterGroup":
+      return `/elasticache/parameter-groups`;
     case "AWS::CloudFormation::Stack":
       return `/cloudformation/stack?id=${enc(physicalId)}`;
     default:

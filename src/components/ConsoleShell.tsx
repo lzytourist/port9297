@@ -137,6 +137,18 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
           { text: "Imports from S3", href: "/dynamodb/imports" },
         ],
       },
+      {
+        text: "ElastiCache",
+        href: "/elasticache",
+        pages: [
+          { text: "Dashboard", href: "/elasticache" },
+          { text: "Caches", href: "/elasticache/caches" },
+          { text: "Command Runner", href: "/elasticache/command-runner" },
+          { text: "Snapshots", href: "/elasticache/snapshots" },
+          { text: "Subnet groups", href: "/elasticache/subnet-groups" },
+          { text: "Parameter groups", href: "/elasticache/parameter-groups" },
+        ],
+      },
     ],
   },
   {

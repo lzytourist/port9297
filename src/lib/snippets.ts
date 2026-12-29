@@ -62,6 +62,12 @@ export const SERVICE_NAMES: Record<string, { cli: string; jsPackage: string; jsC
     jsClient: "CognitoIdentityClient",
     boto3: "cognito-identity",
   },
+  elasticache: {
+    cli: "elasticache",
+    jsPackage: "@aws-sdk/client-elasticache",
+    jsClient: "ElastiCacheClient",
+    boto3: "elasticache",
+  },
 };
 
 /**

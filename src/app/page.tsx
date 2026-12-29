@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "dbInstances" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "hostedZones" | "distributions" | "certificates" | "userPools" | "identityPools" | "dataStreams" | "firehoseStreams" | "stacks",
+  "buckets" | "functions" | "tables" | "dbInstances" | "caches" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "hostedZones" | "distributions" | "certificates" | "userPools" | "identityPools" | "dataStreams" | "firehoseStreams" | "stacks",
   number | null
 >;
 
@@ -106,6 +106,13 @@ const RESOURCES: {
     label: "Tables",
     href: "/dynamodb",
     hint: "Key-value and document data.",
+  },
+  {
+    key: "caches",
+    service: "ElastiCache",
+    label: "Caches",
+    href: "/elasticache/caches",
+    hint: "In-memory Valkey, Redis, and Memcached caches with a live Command Runner.",
   },
   {
     key: "dataStreams",
