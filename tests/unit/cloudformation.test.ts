@@ -122,6 +122,13 @@ describe("consoleHrefForResource", () => {
     );
     expect(consoleHrefForResource("AWS::ElastiCache::SubnetGroup", "sg-1")).toBe("/elasticache/subnet-groups");
     expect(consoleHrefForResource("AWS::ElastiCache::ParameterGroup", "pg-1")).toBe("/elasticache/parameter-groups");
+    expect(
+      consoleHrefForResource("AWS::CloudTrail::Trail", "arn:aws:cloudtrail:us-east-1:000000000000:trail/org-trail"),
+    ).toBe("/cloudtrail/trails/trail?name=org-trail");
+    expect(consoleHrefForResource("AWS::CloudTrail::EventDataStore", "eds-1")).toBe("/cloudtrail/event-data-stores");
+    expect(consoleHrefForResource("AWS::Config::ConfigRule", "s3-ver")).toBe("/config/rules/rule?name=s3-ver");
+    expect(consoleHrefForResource("AWS::Config::ConfigurationRecorder", "default")).toBe("/config");
+    expect(consoleHrefForResource("AWS::Config::StoredQuery", "q1")).toBe("/config/advanced-queries");
     expect(consoleHrefForResource("AWS::CloudFormation::Stack", "arn:aws:cloudformation:us-east-1:000000000000:stack/child/uuid")).toContain(
       "/cloudformation/stack?id=",
     );

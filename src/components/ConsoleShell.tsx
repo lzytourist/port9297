@@ -252,6 +252,26 @@ const SERVICE_SECTIONS: { text: string; items: NavItem[] }[] = [
         ],
       },
       { text: "Systems Manager Parameter Store", href: "/ssm" },
+      {
+        text: "CloudTrail",
+        href: "/cloudtrail",
+        pages: [
+          { text: "Dashboard", href: "/cloudtrail" },
+          { text: "Event history", href: "/cloudtrail/event-history" },
+          { text: "Trails", href: "/cloudtrail/trails" },
+          { text: "Event data stores", href: "/cloudtrail/event-data-stores" },
+        ],
+      },
+      {
+        text: "Config",
+        href: "/config",
+        pages: [
+          { text: "Dashboard", href: "/config" },
+          { text: "Resources", href: "/config/resources" },
+          { text: "Rules", href: "/config/rules" },
+          { text: "Advanced queries", href: "/config/advanced-queries" },
+        ],
+      },
     ],
   },
 ];

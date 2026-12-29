@@ -19,7 +19,7 @@ interface Identity {
 }
 
 type Counts = Record<
-  "buckets" | "functions" | "tables" | "dbInstances" | "caches" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "hostedZones" | "distributions" | "certificates" | "userPools" | "identityPools" | "dataStreams" | "firehoseStreams" | "stacks",
+  "buckets" | "functions" | "tables" | "dbInstances" | "caches" | "users" | "roles" | "logGroups" | "queues" | "topics" | "secrets" | "parameters" | "rules" | "apis" | "stateMachines" | "keys" | "instances" | "loadBalancers" | "autoScalingGroups" | "ecsClusters" | "ecrRepositories" | "hostedZones" | "distributions" | "certificates" | "userPools" | "identityPools" | "dataStreams" | "firehoseStreams" | "stacks" | "trails" | "configRules",
   number | null
 >;
 
@@ -232,6 +232,20 @@ const RESOURCES: {
     label: "Parameters",
     href: "/ssm",
     hint: "Settings your code reads by name.",
+  },
+  {
+    key: "trails",
+    service: "CloudTrail",
+    label: "Trails",
+    href: "/cloudtrail/trails",
+    hint: "Audit API event history and deliver .json.gz trail logs to S3.",
+  },
+  {
+    key: "configRules",
+    service: "AWS Config",
+    label: "Config rules",
+    href: "/config/rules",
+    hint: "Discover resources, evaluate compliance rules, and run SQL queries.",
   },
 ];
 

@@ -68,6 +68,18 @@ export const SERVICE_NAMES: Record<string, { cli: string; jsPackage: string; jsC
     jsClient: "ElastiCacheClient",
     boto3: "elasticache",
   },
+  cloudtrail: {
+    cli: "cloudtrail",
+    jsPackage: "@aws-sdk/client-cloudtrail",
+    jsClient: "CloudTrailClient",
+    boto3: "cloudtrail",
+  },
+  configservice: {
+    cli: "configservice",
+    jsPackage: "@aws-sdk/client-config-service",
+    jsClient: "ConfigServiceClient",
+    boto3: "config",
+  },
 };
 
 /**

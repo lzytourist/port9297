@@ -262,6 +262,20 @@ describe("SDK snippets", () => {
     expect(pythonSnippet("elasticache", "DescribeReplicationGroups", {})).toContain('boto3.client("elasticache")');
   });
 
+  it("handles CloudTrail and AWS Config commands (configservice CLI vs config boto3)", () => {
+    expect(cliCommand("cloudtrail", "CreateTrail", { Name: "org-trail", S3BucketName: "audit-bkt" })).toBe(
+      "aws cloudtrail create-trail --name org-trail --s3-bucket-name audit-bkt",
+    );
+    expect(jsSnippet("cloudtrail", "LookupEvents", { MaxResults: 10 })).toContain('from "@aws-sdk/client-cloudtrail"');
+    expect(pythonSnippet("cloudtrail", "DescribeTrails", {})).toContain('boto3.client("cloudtrail")');
+
+    expect(cliCommand("configservice", "StartConfigurationRecorder", { ConfigurationRecorderName: "default" })).toBe(
+      "aws configservice start-configuration-recorder --configuration-recorder-name default",
+    );
+    expect(jsSnippet("configservice", "DescribeConfigRules", {})).toContain('from "@aws-sdk/client-config-service"');
+    expect(pythonSnippet("configservice", "DescribeConfigRules", {})).toContain('boto3.client("config")');
+  });
+
   it("writes boto3 code", () => {
     expect(pythonSnippet("s3", "ListObjectsV2", { Bucket: "demo", MaxKeys: 10 })).toBe(
       [

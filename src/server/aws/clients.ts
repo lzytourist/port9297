@@ -5,10 +5,12 @@ import { ApplicationAutoScalingClient } from "@aws-sdk/client-application-auto-s
 import { AutoScalingClient } from "@aws-sdk/client-auto-scaling";
 import { CloudFormationClient } from "@aws-sdk/client-cloudformation";
 import { CloudFrontClient } from "@aws-sdk/client-cloudfront";
-import { CognitoIdentityClient } from "@aws-sdk/client-cognito-identity";
-import { CognitoIdentityProviderClient } from "@aws-sdk/client-cognito-identity-provider";
+import { CloudTrailClient } from "@aws-sdk/client-cloudtrail";
 import { CloudWatchClient } from "@aws-sdk/client-cloudwatch";
 import { CloudWatchLogsClient } from "@aws-sdk/client-cloudwatch-logs";
+import { CognitoIdentityClient } from "@aws-sdk/client-cognito-identity";
+import { CognitoIdentityProviderClient } from "@aws-sdk/client-cognito-identity-provider";
+import { ConfigServiceClient } from "@aws-sdk/client-config-service";
 import { FirehoseClient } from "@aws-sdk/client-firehose";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { EC2Client } from "@aws-sdk/client-ec2";
@@ -83,6 +85,8 @@ const factories = {
   cognito: (c: BaseConfig) => new CognitoIdentityProviderClient(c),
   cognitoIdentity: (c: BaseConfig) => new CognitoIdentityClient(c),
   elasticache: (c: BaseConfig) => new ElastiCacheClient(c),
+  cloudtrail: (c: BaseConfig) => new CloudTrailClient(c),
+  config: (c: BaseConfig) => new ConfigServiceClient(c),
 };
 
 export type ServiceId = keyof typeof factories;
@@ -122,6 +126,8 @@ const recordedServiceName: Record<ServiceId, string> = {
   cognito: "cognito-idp",
   cognitoIdentity: "cognito-identity",
   elasticache: "elasticache",
+  cloudtrail: "cloudtrail",
+  config: "configservice",
 };
 
 interface Recordable {

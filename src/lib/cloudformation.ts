@@ -374,6 +374,17 @@ export function consoleHrefForResource(resourceType: string, physicalId?: string
       return `/elasticache/subnet-groups`;
     case "AWS::ElastiCache::ParameterGroup":
       return `/elasticache/parameter-groups`;
+    case "AWS::CloudTrail::Trail":
+      return `/cloudtrail/trails/trail?name=${enc(physicalId.includes(":trail/") ? physicalId.split(":trail/")[1] : physicalId)}`;
+    case "AWS::CloudTrail::EventDataStore":
+      return `/cloudtrail/event-data-stores`;
+    case "AWS::Config::ConfigRule":
+      return `/config/rules/rule?name=${enc(physicalId)}`;
+    case "AWS::Config::ConfigurationRecorder":
+    case "AWS::Config::DeliveryChannel":
+      return `/config`;
+    case "AWS::Config::StoredQuery":
+      return `/config/advanced-queries`;
     case "AWS::CloudFormation::Stack":
       return `/cloudformation/stack?id=${enc(physicalId)}`;
     default:
